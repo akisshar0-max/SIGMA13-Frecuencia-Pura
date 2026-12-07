@@ -4,16 +4,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="theme-color" content="#05070A">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="SIGMA-13">
     <title>Sigma-13 | Coherencia, Estructuras y Conocimiento Abierto</title>
+
+    <!-- Ícono integrado para accesos directos y marcadores -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%2305070A'/%3E%3Crect x='8' y='8' width='112' height='112' rx='22' fill='none' stroke='%230284C7' stroke-width='6'/%3E%3Ctext x='64' y='78' text-anchor='middle' fill='%2338BDF8' font-family='monospace' font-weight='bold' font-size='44'%3E%CE%A313%3C/text%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%2305070A'/%3E%3Crect x='8' y='8' width='112' height='112' rx='22' fill='none' stroke='%230284C7' stroke-width='6'/%3E%3Ctext x='64' y='78' text-anchor='middle' fill='%2338BDF8' font-family='monospace' font-weight='bold' font-size='44'%3E%CE%A313%3C/text%3E%3C/svg%3E">
     
-    <!-- Tailwind CSS para diseño responsivo y accesible -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Manifiesto PWA integrado para facilitar instalación en pantalla de inicio -->
+    <link rel="manifest" id="pwa-manifest-link">
     
     <!-- Fuente Inter para máxima legibilidad -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
     
+    <!-- Tailwind CSS (Motor visual de colores negro y azul) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
     <!-- Iconos Phosphor (limpios y claros) -->
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
 
@@ -28,13 +39,13 @@
                     },
                     colors: {
                         sigma: {
-                            bg: '#080C14',       // Azul noche muy profundo (sin deslumbramiento)
-                            card: '#101827',     // Superficie elevada azul pizarra oscuro
-                            border: '#1E2D45',   // Borde azul definido para alto contraste
-                            accent: '#0284C7',   // Azul Sigma-13 intenso y nítido para contraste con blanco
+                            bg: '#05070A',       // Negro profundo (sin deslumbramiento)
+                            card: '#0D131F',     // Superficie elevada negro azulado
+                            border: '#1B2A44',   // Borde azul definido para alto contraste
+                            accent: '#0284C7',   // Azul Sigma-13 intenso con letras blancas
                             accentHover: '#0369A1',
-                            teal: '#34D399',     // Verde esmeralda claro para datos verificados
-                            text: '#F8FAFC',     // Blanco hueso legible
+                            teal: '#38BDF8',     // Azul cielo brillante para datos verificados
+                            text: '#FFFFFF',     // Blanco puro legible
                             muted: '#94A3B8'     // Gris azulado accesible
                         }
                     }
@@ -52,9 +63,9 @@
             scroll-behavior: smooth;
         }
         body {
-            background-color: #080C14;
-            color: #F8FAFC;
-            -webkit-tap-highlight-color: rgba(56, 189, 248, 0.25);
+            background-color: #05070A;
+            color: #FFFFFF;
+            -webkit-tap-highlight-color: rgba(2, 132, 199, 0.3);
         }
         .light-mode body {
             background-color: #F0F7FF;
@@ -81,11 +92,11 @@
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-400 selection:text-slate-950">
+<body class="min-h-screen flex flex-col font-sans antialiased bg-sigma-bg text-white selection:bg-sigma-accent selection:text-white">
 
     <!-- Notificación Toast Accesible -->
     <div id="toast-container" role="status" aria-live="polite" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-11/12 max-w-md pointer-events-none transition-all duration-300 opacity-0 translate-y-[-1rem]">
-        <div id="toast-box" class="bg-sigma-card border-2 border-sigma-accent text-sigma-text px-5 py-4 rounded-2xl shadow-2xl flex items-center gap-3">
+        <div id="toast-box" class="bg-sigma-card border-2 border-sigma-accent text-white px-5 py-4 rounded-2xl shadow-2xl flex items-center gap-3">
             <i id="toast-icon" class="ph-fill ph-check-circle text-sigma-accent text-2xl shrink-0"></i>
             <p id="toast-message" class="text-base font-medium leading-snug"></p>
         </div>
@@ -95,11 +106,11 @@
     <header class="sticky top-0 z-40 bg-sigma-bg/95 backdrop-blur-md border-b border-sigma-border px-4 py-3">
         <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
             <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-xl bg-sky-500/15 border-2 border-sigma-accent flex items-center justify-center text-sigma-accent font-mono font-bold text-xl" aria-hidden="true">
+                <div class="w-11 h-11 rounded-xl bg-sigma-accent/20 border-2 border-sigma-accent flex items-center justify-center text-sky-400 font-mono font-bold text-xl" aria-hidden="true">
                     Σ13
                 </div>
                 <div>
-                    <h1 class="text-lg font-extrabold tracking-tight leading-none">SIGMA-13</h1>
+                    <h1 class="text-lg font-extrabold tracking-tight leading-none text-white">SIGMA-13</h1>
                     <p class="text-xs text-sigma-muted mt-1">Eje Matemático-Frecuencial</p>
                 </div>
             </div>
@@ -128,8 +139,8 @@
             <div class="bg-sigma-card border border-sigma-border rounded-2xl p-5">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
                     <div>
-                        <h2 id="heading-chat" class="text-xl font-bold flex items-center gap-2">
-                            <i class="ph-duotone ph-chats-circle text-sigma-accent text-2xl"></i>
+                        <h2 id="heading-chat" class="text-xl font-bold flex items-center gap-2 text-white">
+                            <i class="ph-duotone ph-chats-circle text-sky-400 text-2xl"></i>
                             Diálogo Sigma-13
                         </h2>
                         <p class="text-sm text-sigma-muted mt-1">Elige la precisión formal o la exploración abierta.</p>
@@ -145,32 +156,32 @@
                     </div>
                 </div>
 
-                <div id="chat-mode-banner" class="bg-sky-500/10 border border-sky-400/30 rounded-xl p-3 text-sm text-sky-200 mb-4">
+                <div id="chat-mode-banner" class="bg-sigma-accent/20 border border-sigma-accent rounded-xl p-3 text-sm text-white mb-4">
                     <strong>Modo Sigma Activo:</strong> Respuestas estrictamente fieles a la formalización matemática (S(n)), auditoría de rigor y estructura del eje 13.
                 </div>
 
                 <div id="chat-messages" role="log" aria-live="polite" class="space-y-4 max-h-[46vh] overflow-y-auto pr-1 mb-4">
                     <div class="bg-sigma-bg border border-sigma-border rounded-2xl p-4">
-                        <span class="text-xs font-mono font-bold uppercase tracking-wider text-sigma-accent block mb-1">Sistema · Modo Sigma</span>
-                        <p class="text-base leading-relaxed">Bienvenido al núcleo de consulta de <strong>Sigma-13</strong>. Puedes preguntarme sobre la forma cerrada S(n) = 13 × (F(n+2) - 1), por qué el 13 es el eje, los 3 álbumes auditados o cambiar a <em>Modo Abierto</em> para explorar patrones y reflexiones.</p>
+                        <span class="text-xs font-mono font-bold uppercase tracking-wider text-sky-400 block mb-1">Sistema · Modo Sigma</span>
+                        <p class="text-base leading-relaxed text-white">Bienvenido al núcleo de consulta de <strong>Sigma-13</strong>. Puedes preguntarme sobre la forma cerrada S(n) = 13 × (F(n+2) - 1), por qué el 13 es el eje, los 3 álbumes auditados o cambiar a <em>Modo Abierto</em> para explorar patrones y reflexiones.</p>
                     </div>
                 </div>
 
                 <div class="flex gap-2 overflow-x-auto no-scrollbar pb-3 mb-2" aria-label="Consultas rápidas">
-                    <button onclick="sendQuickPrompt('¿Por qué el 13 es el eje?')" class="shrink-0 bg-sigma-bg hover:border-sigma-accent border border-sigma-border text-sm px-3.5 py-2 rounded-xl transition">
+                    <button onclick="sendQuickPrompt('¿Por qué el 13 es el eje?')" class="shrink-0 bg-sigma-bg hover:border-sigma-accent border border-sigma-border text-white text-sm px-3.5 py-2 rounded-xl transition">
                         ¿Por qué el 13 es el eje?
                     </button>
-                    <button onclick="sendQuickPrompt('Diferencia entre lo comprobable y el relato')" class="shrink-0 bg-sigma-bg hover:border-sigma-accent border border-sigma-border text-sm px-3.5 py-2 rounded-xl transition">
+                    <button onclick="sendQuickPrompt('Diferencia entre lo comprobable y el relato')" class="shrink-0 bg-sigma-bg hover:border-sigma-accent border border-sigma-border text-white text-sm px-3.5 py-2 rounded-xl transition">
                         Auditoría: ¿Qué se comprueba?
                     </button>
-                    <button onclick="sendQuickPrompt('Relación con 741 Hz y los álbumes')" class="shrink-0 bg-sigma-bg hover:border-sigma-accent border border-sigma-border text-sm px-3.5 py-2 rounded-xl transition">
+                    <button onclick="sendQuickPrompt('Relación con 741 Hz y los álbumes')" class="shrink-0 bg-sigma-bg hover:border-sigma-accent border border-sigma-border text-white text-sm px-3.5 py-2 rounded-xl transition">
                         741 Hz y Álbumes
                     </button>
                 </div>
 
                 <form onsubmit="handleChatSubmit(event)" class="flex gap-2">
                     <label for="chat-input" class="sr-only">Escribe tu consulta para Sigma-13</label>
-                    <input id="chat-input" type="text" placeholder="Escribe tu pregunta aquí..." autocomplete="off" class="flex-1 bg-sigma-bg border-2 border-sigma-border focus:border-sigma-accent rounded-xl px-4 py-3.5 text-base text-sigma-text placeholder-sigma-muted">
+                    <input id="chat-input" type="text" placeholder="Escribe tu pregunta aquí..." autocomplete="off" class="flex-1 bg-sigma-bg border-2 border-sigma-border focus:border-sigma-accent rounded-xl px-4 py-3.5 text-base text-white placeholder-sigma-muted">
                     <button type="submit" aria-label="Enviar mensaje" class="bg-sigma-accent hover:bg-sigma-accentHover text-white font-bold px-5 py-3.5 rounded-xl flex items-center justify-center transition shrink-0">
                         <i class="ph-bold ph-paper-plane-right text-xl"></i>
                     </button>
@@ -183,59 +194,59 @@
              ========================================================= -->
         <section id="view-secuencia" class="hidden space-y-5" aria-labelledby="heading-secuencia">
             <div class="bg-sigma-card border border-sigma-border rounded-2xl p-5">
-                <h2 id="heading-secuencia" class="text-xl font-bold flex items-center gap-2">
-                    <i class="ph-duotone ph-function text-sigma-accent text-2xl"></i>
+                <h2 id="heading-secuencia" class="text-xl font-bold flex items-center gap-2 text-white">
+                    <i class="ph-duotone ph-function text-sky-400 text-2xl"></i>
                     Secuencia Sigma-13
                 </h2>
-                <p class="text-sm text-sigma-muted mt-1">Forma cerrada: <code class="font-mono text-sigma-accent font-semibold">S(n) = 13 × (F(n+2) - 1)</code></p>
+                <p class="text-sm text-sigma-muted mt-1">Forma cerrada: <code class="font-mono text-sky-400 font-semibold">S(n) = 13 × (F(n+2) - 1)</code></p>
 
                 <div class="mt-5 bg-sigma-bg border border-sigma-border rounded-2xl p-4">
                     <label for="n-input" class="block text-sm font-bold uppercase tracking-wide text-sigma-muted mb-2">
-                        Ingresa el paso <span class="text-sigma-accent font-mono">n</span> (de 0 a 60):
+                        Ingresa el paso <span class="text-sky-400 font-mono">n</span> (de 0 a 60):
                     </label>
                     <div class="flex items-center gap-3">
-                        <button onclick="stepN(-1)" aria-label="Disminuir n en 1" class="w-12 h-12 rounded-xl bg-sigma-card border border-sigma-border hover:border-sigma-accent font-bold text-xl flex items-center justify-center">-</button>
-                        <input id="n-input" type="number" min="0" max="60" value="6" oninput="calculateSigma()" class="flex-1 text-center font-mono text-2xl font-bold bg-sigma-card border-2 border-sigma-border focus:border-sigma-accent rounded-xl py-2.5">
-                        <button onclick="stepN(1)" aria-label="Aumentar n en 1" class="w-12 h-12 rounded-xl bg-sigma-card border border-sigma-border hover:border-sigma-accent font-bold text-xl flex items-center justify-center">+</button>
+                        <button onclick="stepN(-1)" aria-label="Disminuir n en 1" class="w-12 h-12 rounded-xl bg-sigma-accent hover:bg-sigma-accentHover text-white font-bold text-xl flex items-center justify-center">-</button>
+                        <input id="n-input" type="number" min="0" max="60" value="6" oninput="calculateSigma()" class="flex-1 text-center font-mono text-2xl font-bold bg-sigma-card text-white border-2 border-sigma-border focus:border-sigma-accent rounded-xl py-2.5">
+                        <button onclick="stepN(1)" aria-label="Aumentar n en 1" class="w-12 h-12 rounded-xl bg-sigma-accent hover:bg-sigma-accentHover text-white font-bold text-xl flex items-center justify-center">+</button>
                     </div>
 
                     <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3" aria-live="polite">
                         <div class="bg-sigma-card border border-sigma-border rounded-xl p-3.5">
                             <span class="text-xs text-sigma-muted block">Valor Exacto S(n)</span>
-                            <span id="res-sn" class="font-mono text-2xl font-extrabold text-sigma-accent break-all">260</span>
-                            <span id="res-factor" class="text-xs font-mono text-sigma-teal block mt-1">= 13 × 20</span>
+                            <span id="res-sn" class="font-mono text-2xl font-extrabold text-sky-400 break-all">260</span>
+                            <span id="res-factor" class="text-xs font-mono text-white block mt-1">= 13 × 20</span>
                         </div>
                         <div class="bg-sigma-card border border-sigma-border rounded-xl p-3.5">
                             <span class="text-xs text-sigma-muted block">Cociente S(n) / S(n-1) → φ</span>
-                            <span id="res-phi" class="font-mono text-2xl font-extrabold text-sigma-text">1.666667</span>
+                            <span id="res-phi" class="font-mono text-2xl font-extrabold text-white">1.666667</span>
                             <span class="text-xs text-sigma-muted block mt-1">Meta áurea: 1.618034</span>
                         </div>
                     </div>
 
-                    <div id="res-periodicidad" class="mt-3 bg-sky-500/10 border border-sky-400/30 rounded-xl p-3 text-sm text-sky-200">
+                    <div id="res-periodicidad" class="mt-3 bg-sigma-accent/20 border border-sigma-accent rounded-xl p-3 text-sm text-white">
                         S(n) + 13 = 273. (Múltiplo de 13² = 169 ocurre cuando n+2 es múltiplo de 7, ej. n = 5, 12, 19, 26).
                     </div>
 
-                    <button onclick="shareCalculationWhatsApp()" class="mt-4 w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition">
+                    <button onclick="shareCalculationWhatsApp()" class="mt-4 w-full bg-sigma-accent hover:bg-sigma-accentHover text-white font-bold py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition">
                         <i class="ph-fill ph-whatsapp-logo text-xl"></i>
                         <span>Compartir este cálculo en el Grupo</span>
                     </button>
                 </div>
 
                 <div class="mt-5 bg-sigma-bg border border-sigma-border rounded-2xl p-4">
-                    <h3 class="font-bold text-base mb-2 flex items-center gap-2">
-                        <i class="ph-bold ph-check-square-offset text-sigma-accent"></i>
+                    <h3 class="font-bold text-base mb-2 flex items-center gap-2 text-white">
+                        <i class="ph-bold ph-check-square-offset text-sky-400"></i>
                         Verificador de Múltiplos de 13 (Hz, BPM o Números)
                     </h3>
                     <div class="flex gap-2">
                         <label for="check-13-input" class="sr-only">Número a verificar</label>
-                        <input id="check-13-input" type="number" placeholder="Ej: 741, 260, 1144..." oninput="verifyMultiple13()" class="flex-1 bg-sigma-card border border-sigma-border focus:border-sigma-accent rounded-xl px-4 py-3 font-mono text-base">
+                        <input id="check-13-input" type="number" placeholder="Ej: 741, 260, 1144..." oninput="verifyMultiple13()" class="flex-1 bg-sigma-card text-white border border-sigma-border focus:border-sigma-accent rounded-xl px-4 py-3 font-mono text-base">
                     </div>
                     <p id="check-13-result" class="text-sm text-sigma-muted mt-2.5">Ingresa cualquier frecuencia, tempo o cifra para comprobar su relación exacta con 13.</p>
                 </div>
 
                 <div class="mt-5">
-                    <h3 class="font-bold text-base mb-3">Tabla de Primeros Términos (n = 0 a 12)</h3>
+                    <h3 class="font-bold text-base mb-3 text-white">Tabla de Primeros Términos (n = 0 a 12)</h3>
                     <div class="overflow-x-auto rounded-xl border border-sigma-border">
                         <table class="w-full text-left border-collapse font-mono text-sm">
                             <thead class="bg-sigma-bg text-sigma-muted border-b border-sigma-border">
@@ -246,7 +257,7 @@
                                     <th class="p-3">Nota</th>
                                 </tr>
                             </thead>
-                            <tbody id="sequence-table-body" class="divide-y divide-sigma-border bg-sigma-card">
+                            <tbody id="sequence-table-body" class="divide-y divide-sigma-border bg-sigma-card text-white">
                             </tbody>
                         </table>
                     </div>
@@ -261,8 +272,8 @@
             <div class="bg-sigma-card border border-sigma-border rounded-2xl p-5">
                 <div class="flex items-start justify-between gap-2">
                     <div>
-                        <h2 id="heading-frecuencias" class="text-xl font-bold flex items-center gap-2">
-                            <i class="ph-duotone ph-waveform text-sigma-accent text-2xl"></i>
+                        <h2 id="heading-frecuencias" class="text-xl font-bold flex items-center gap-2 text-white">
+                            <i class="ph-duotone ph-waveform text-sky-400 text-2xl"></i>
                             Frecuencias y Tonos
                         </h2>
                         <p class="text-sm text-sigma-muted mt-1">Toca cualquier frecuencia para escuchar su tono puro en tiempo real.</p>
@@ -272,11 +283,11 @@
                     </span>
                 </div>
 
-                <h3 class="font-bold text-sm uppercase tracking-wider text-sigma-accent mt-5 mb-3">Frecuencias Principales</h3>
+                <h3 class="font-bold text-sm uppercase tracking-wider text-sky-400 mt-5 mb-3">Frecuencias Principales</h3>
                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-3" id="main-freq-grid"></div>
 
                 <div class="mt-6 bg-sigma-bg border border-sigma-border rounded-2xl p-4">
-                    <h3 class="font-bold text-base text-sigma-accent flex items-center gap-2">
+                    <h3 class="font-bold text-base text-sky-400 flex items-center gap-2">
                         <i class="ph-bold ph-spiral"></i>
                         Variante Áurea (Línea de 369)
                     </h3>
@@ -285,7 +296,7 @@
                 </div>
 
                 <div class="mt-5 bg-sigma-bg border border-sigma-border rounded-2xl p-4">
-                    <h3 class="font-bold text-base text-sigma-teal flex items-center gap-2">
+                    <h3 class="font-bold text-base text-sky-400 flex items-center gap-2">
                         <i class="ph-bold ph-music-notes"></i>
                         Frecuencias S(n) en Código Persistente
                     </h3>
@@ -294,7 +305,7 @@
                 </div>
 
                 <div class="mt-5 bg-sigma-bg border border-sigma-border rounded-2xl p-4">
-                    <h3 class="font-bold text-base mb-1">Escala Cromática: 12 Semitonos + 1 (Octava 13)</h3>
+                    <h3 class="font-bold text-base mb-1 text-white">Escala Cromática: 12 Semitonos + 1 (Octava 13)</h3>
                     <p class="text-xs text-sigma-muted mb-3">Toca para probar las notas musicales de la estructura (Do4 a Do5).</p>
                     <div class="grid grid-cols-4 sm:grid-cols-7 gap-2" id="musical-notes-grid"></div>
                 </div>
@@ -308,8 +319,8 @@
             <div class="bg-sigma-card border border-sigma-border rounded-2xl p-5">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
-                        <h2 id="heading-albumes" class="text-xl font-bold flex items-center gap-2">
-                            <i class="ph-duotone ph-disc text-sigma-accent text-2xl"></i>
+                        <h2 id="heading-albumes" class="text-xl font-bold flex items-center gap-2 text-white">
+                            <i class="ph-duotone ph-disc text-sky-400 text-2xl"></i>
                             Álbumes y Pistas
                         </h2>
                         <p class="text-sm text-sigma-muted mt-1">3 Álbumes auditados + 1 en fase de expansión.</p>
@@ -324,71 +335,71 @@
 
                 <div id="custom-player-box" class="hidden mt-4 bg-sigma-bg border-2 border-sigma-accent rounded-2xl p-4">
                     <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-mono uppercase text-sigma-accent font-bold">Reproduciendo Pista</span>
-                        <span id="player-album-tag" class="text-xs bg-sigma-card px-2 py-0.5 rounded border border-sigma-border">Pista Cargada</span>
+                        <span class="text-xs font-mono uppercase text-sky-400 font-bold">Reproduciendo Pista</span>
+                        <span id="player-album-tag" class="text-xs bg-sigma-card text-white px-2 py-0.5 rounded border border-sigma-border">Pista Cargada</span>
                     </div>
-                    <p id="player-track-title" class="font-bold text-base truncate mb-3">Nombre de la pista</p>
+                    <p id="player-track-title" class="font-bold text-base text-white truncate mb-3">Nombre de la pista</p>
                     <audio id="html-audio-player" controls class="w-full h-11 rounded-lg"></audio>
                 </div>
 
                 <div id="uploaded-tracks-container" class="hidden mt-4 space-y-2">
-                    <h3 class="text-sm font-bold text-sigma-accent uppercase tracking-wider">Pistas Introducidas en esta Sesión</h3>
+                    <h3 class="text-sm font-bold text-sky-400 uppercase tracking-wider">Pistas Introducidas en esta Sesión</h3>
                     <div id="uploaded-tracks-list" class="space-y-2"></div>
                 </div>
 
                 <div class="mt-6 space-y-4">
                     <article class="bg-sigma-bg border border-sigma-border rounded-2xl p-4">
                         <div class="flex items-center justify-between gap-2 mb-2">
-                            <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-md bg-sky-500/15 text-sigma-accent border border-sky-400/30">CONSOLIDADO · ÁLBUM I</span>
+                            <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-md bg-sigma-accent text-white">CONSOLIDADO · ÁLBUM I</span>
                             <span class="text-xs font-mono text-sigma-muted">Eje: 741 Hz (3×13×19)</span>
                         </div>
-                        <h3 class="text-lg font-extrabold text-sigma-text">1. Génesis Resonante</h3>
+                        <h3 class="text-lg font-extrabold text-white">1. Génesis Resonante</h3>
                         <p class="text-sm text-sigma-muted mt-1 leading-relaxed">Origen + variante áurea + frecuencia madre 741 Hz. El pulso inicial donde la vibración establece su primer sostén.</p>
                         <div class="mt-3 flex flex-wrap gap-2">
-                            <button onclick="playTone(741, 'Génesis Resonante · 741 Hz')" class="bg-sigma-card hover:border-sigma-accent border border-sigma-border text-sm font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition">
-                                <i class="ph-fill ph-play text-sigma-accent"></i> Escuchar Pulso 741 Hz
+                            <button onclick="playTone(741, 'Génesis Resonante · 741 Hz')" class="bg-sigma-accent hover:bg-sigma-accentHover text-white text-sm font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition">
+                                <i class="ph-fill ph-play text-white"></i> Escuchar Pulso 741 Hz
                             </button>
                         </div>
                     </article>
 
                     <article class="bg-sigma-bg border border-sigma-border rounded-2xl p-4">
                         <div class="flex items-center justify-between gap-2 mb-2">
-                            <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-md bg-sky-500/15 text-sigma-accent border border-sky-400/30">CONSOLIDADO · ÁLBUM II</span>
+                            <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-md bg-sigma-accent text-white">CONSOLIDADO · ÁLBUM II</span>
                             <span class="text-xs font-mono text-sigma-muted">Base: 137 Hz</span>
                         </div>
-                        <h3 class="text-lg font-extrabold text-sigma-text">2. Eco</h3>
+                        <h3 class="text-lg font-extrabold text-white">2. Eco</h3>
                         <p class="text-sm text-sigma-muted mt-1 leading-relaxed">Fibonacci escalado desde 137. Resonancia, propagación y retorno estructural sin pérdida de coherencia.</p>
                         <div class="mt-3 flex flex-wrap gap-2">
-                            <button onclick="playTone(137, 'Eco · Base 137 Hz')" class="bg-sigma-card hover:border-sigma-accent border border-sigma-border text-sm font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition">
-                                <i class="ph-fill ph-play text-sigma-accent"></i> Escuchar Base 137 Hz
+                            <button onclick="playTone(137, 'Eco · Base 137 Hz')" class="bg-sigma-accent hover:bg-sigma-accentHover text-white text-sm font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition">
+                                <i class="ph-fill ph-play text-white"></i> Escuchar Base 137 Hz
                             </button>
                         </div>
                     </article>
 
                     <article class="bg-sigma-bg border border-sigma-border rounded-2xl p-4">
                         <div class="flex items-center justify-between gap-2 mb-2">
-                            <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-md bg-sky-500/15 text-sigma-accent border border-sky-400/30">CONSOLIDADO · ÁLBUM III</span>
+                            <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-md bg-sigma-accent text-white">CONSOLIDADO · ÁLBUM III</span>
                             <span class="text-xs font-mono text-sigma-muted">BPM Múltiplos de 13</span>
                         </div>
-                        <h3 class="text-lg font-extrabold text-sigma-text">3. Código Persistente</h3>
+                        <h3 class="text-lg font-extrabold text-white">3. Código Persistente</h3>
                         <p class="text-sm text-sigma-muted mt-1 leading-relaxed">Sigma-13 invertido. La estructura que se sostiene usando frecuencias directas de la secuencia (1144, 702, 429, 260 y 156 Hz) y tempos de 78 a 143 BPM.</p>
                         <div class="mt-3 flex flex-wrap gap-2">
-                            <button onclick="playTone(260, 'Código Persistente · S(6) = 260 Hz')" class="bg-sigma-card hover:border-sigma-accent border border-sigma-border text-sm font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition">
-                                <i class="ph-fill ph-play text-sigma-accent"></i> Escuchar S(6) = 260 Hz
+                            <button onclick="playTone(260, 'Código Persistente · S(6) = 260 Hz')" class="bg-sigma-accent hover:bg-sigma-accentHover text-white text-sm font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition">
+                                <i class="ph-fill ph-play text-white"></i> Escuchar S(6) = 260 Hz
                             </button>
                         </div>
                     </article>
 
-                    <article class="bg-sigma-bg border border-sky-400/50 rounded-2xl p-4">
+                    <article class="bg-sigma-bg border border-sigma-accent rounded-2xl p-4">
                         <div class="flex items-center justify-between gap-2 mb-2">
-                            <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-md bg-emerald-500/15 text-sigma-teal border border-emerald-400/30">EN EXPANSIÓN · ÁLBUM IV</span>
+                            <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-md bg-sigma-accent text-white">EN EXPANSIÓN · ÁLBUM IV</span>
                             <span class="text-xs font-mono text-sigma-muted">Línea 369 + φ</span>
                         </div>
-                        <h3 class="text-lg font-extrabold text-sigma-text">4. Materia Viva</h3>
+                        <h3 class="text-lg font-extrabold text-white">4. Materia Viva</h3>
                         <p class="text-sm text-sigma-muted mt-1 leading-relaxed">La estructura hecha cuerpo. Donde el número se vuelve proceso que crece, se organiza y permanece vivo sin perder el eje. Se apoya en φ como principio de crecimiento y en el despliegue vivo de la línea de 369.</p>
                         <div class="mt-3 flex flex-wrap gap-2">
-                            <button onclick="playTone(369, 'Materia Viva · Línea 369 Hz')" class="bg-sigma-card hover:border-sigma-accent border border-sigma-border text-sm font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition">
-                                <i class="ph-fill ph-play text-sigma-accent"></i> Escuchar Línea 369 Hz
+                            <button onclick="playTone(369, 'Materia Viva · Línea 369 Hz')" class="bg-sigma-accent hover:bg-sigma-accentHover text-white text-sm font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition">
+                                <i class="ph-fill ph-play text-white"></i> Escuchar Línea 369 Hz
                             </button>
                         </div>
                     </article>
@@ -401,8 +412,8 @@
              ========================================================= -->
         <section id="view-compendio" class="hidden space-y-5" aria-labelledby="heading-compendio">
             <div class="bg-sigma-card border border-sigma-border rounded-2xl p-5">
-                <h2 id="heading-compendio" class="text-xl font-bold flex items-center gap-2">
-                    <i class="ph-duotone ph-books text-sigma-accent text-2xl"></i>
+                <h2 id="heading-compendio" class="text-xl font-bold flex items-center gap-2 text-white">
+                    <i class="ph-duotone ph-books text-sky-400 text-2xl"></i>
                     Compendio y Biblioteca Documental
                 </h2>
                 <p class="text-sm text-sigma-muted mt-1">Documento Maestro auditado: rigor verificable y memoria viva.</p>
@@ -418,23 +429,23 @@
 
                 <div id="content-maestro" class="space-y-4">
                     <div class="bg-sigma-bg border border-sigma-border rounded-2xl p-4">
-                        <h3 class="font-bold text-base text-sigma-accent mb-2">1. Definición Formal</h3>
-                        <p class="text-sm leading-relaxed text-sigma-text">
+                        <h3 class="font-bold text-base text-sky-400 mb-2">1. Definición Formal</h3>
+                        <p class="text-sm leading-relaxed text-white">
                             <strong>Sigma-13</strong> es 13 veces la suma acumulada de la sucesión de Fibonacci:
-                            <code class="block font-mono bg-sigma-card p-2.5 rounded-lg my-2 text-sigma-accent">S(n) = 13 × (F(n+2) - 1)</code>
-                            Con regla recursiva <code class="font-mono text-sigma-accent">S(n) = S(n-1) + S(n-2) + 13</code>, partiendo de <code class="font-mono">S(0)=0</code> y <code class="font-mono">S(1)=13</code>.
+                            <code class="block font-mono bg-sigma-card p-2.5 rounded-lg my-2 text-sky-400">S(n) = 13 × (F(n+2) - 1)</code>
+                            Con regla recursiva <code class="font-mono text-sky-400">S(n) = S(n-1) + S(n-2) + 13</code>, partiendo de <code class="font-mono">S(0)=0</code> y <code class="font-mono">S(1)=13</code>.
                         </p>
                     </div>
 
                     <div class="bg-sigma-bg border border-sigma-border rounded-2xl p-4">
-                        <h3 class="font-bold text-base text-sigma-teal mb-2">2. Auditoría: Qué se comprueba y qué no</h3>
-                        <ul class="text-sm space-y-2.5 leading-relaxed">
+                        <h3 class="font-bold text-base text-sky-400 mb-2">2. Auditoría: Qué se comprueba y qué no</h3>
+                        <ul class="text-sm space-y-2.5 leading-relaxed text-white">
                             <li class="flex gap-2">
-                                <i class="ph-fill ph-check-circle text-sigma-teal text-lg shrink-0 mt-0.5"></i>
+                                <i class="ph-fill ph-check-circle text-sky-400 text-lg shrink-0 mt-0.5"></i>
                                 <span><strong>Comprobable:</strong> La identidad S(n)+13 = 13 × F(n+2), la divisibilidad exacta entre 13 hasta n=60, el ciclo modular de 28 pasos y la convergencia hacia φ ≈ 1.618034.</span>
                             </li>
                             <li class="flex gap-2">
-                                <i class="ph-fill ph-info text-sigma-accent text-lg shrink-0 mt-0.5"></i>
+                                <i class="ph-fill ph-info text-sky-400 text-lg shrink-0 mt-0.5"></i>
                                 <span><strong>Honestidad Algebraica:</strong> La fórmula funciona con cualquier constante c. El 13 es una <em>elección</em> sustentada en que es primo de Fibonacci (F(7)=13) y reaparece cada 7 pasos como 13²=169.</span>
                             </li>
                             <li class="flex gap-2">
@@ -447,9 +458,9 @@
                     <div class="bg-sigma-bg border border-sigma-border rounded-2xl p-4 flex items-center justify-between">
                         <div>
                             <span class="text-xs font-mono text-sigma-muted block">Licencia y Trazabilidad</span>
-                            <span class="text-sm font-bold">S-13-2026 · CC BY-NC-ND 4.0</span>
+                            <span class="text-sm font-bold text-white">S-13-2026 · CC BY-NC-ND 4.0</span>
                         </div>
-                        <button onclick="shareManifestoWhatsApp()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 transition">
+                        <button onclick="shareManifestoWhatsApp()" class="bg-sigma-accent hover:bg-sigma-accentHover text-white text-sm font-bold px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 transition">
                             <i class="ph-fill ph-whatsapp-logo text-lg"></i>
                             <span>Enviar Resumen</span>
                         </button>
@@ -458,9 +469,9 @@
 
                 <div id="content-biblioteca" class="hidden space-y-4">
                     <form onsubmit="addDocumentNote(event)" class="bg-sigma-bg border border-sigma-border rounded-2xl p-4 space-y-3">
-                        <h3 class="font-bold text-sm uppercase tracking-wider text-sigma-accent">Añadir Documento / Ficha al Archivo</h3>
-                        <input id="doc-title-input" type="text" required placeholder="Título del documento (ej. Auditoría AES-02)" class="w-full bg-sigma-card border border-sigma-border rounded-xl px-3.5 py-2.5 text-sm">
-                        <textarea id="doc-body-input" rows="3" required placeholder="Escribe o pega el contenido o enlace documental..." class="w-full bg-sigma-card border border-sigma-border rounded-xl px-3.5 py-2.5 text-sm"></textarea>
+                        <h3 class="font-bold text-sm uppercase tracking-wider text-sky-400">Añadir Documento / Ficha al Archivo</h3>
+                        <input id="doc-title-input" type="text" required placeholder="Título del documento (ej. Auditoría AES-02)" class="w-full bg-sigma-card text-white border border-sigma-border rounded-xl px-3.5 py-2.5 text-sm">
+                        <textarea id="doc-body-input" rows="3" required placeholder="Escribe o pega el contenido o enlace documental..." class="w-full bg-sigma-card text-white border border-sigma-border rounded-xl px-3.5 py-2.5 text-sm"></textarea>
                         <button type="submit" class="w-full bg-sigma-accent hover:bg-sigma-accentHover text-white font-bold py-2.5 rounded-xl text-sm transition">
                             Guardar en Biblioteca Local
                         </button>
@@ -476,31 +487,31 @@
              ========================================================= -->
         <section id="view-explora" class="hidden space-y-5" aria-labelledby="heading-explora">
             <div class="bg-sigma-card border border-sigma-border rounded-2xl p-5">
-                <h2 id="heading-explora" class="text-xl font-bold flex items-center gap-2">
-                    <i class="ph-duotone ph-compass text-sigma-accent text-2xl"></i>
+                <h2 id="heading-explora" class="text-xl font-bold flex items-center gap-2 text-white">
+                    <i class="ph-duotone ph-compass text-sky-400 text-2xl"></i>
                     Zona Explora
                 </h2>
                 <p class="text-sm text-sigma-muted mt-1">Conocimiento abierto, sistemas, patrones y reflexiones sin rigidez.</p>
 
                 <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div class="bg-sigma-bg border border-sigma-border rounded-2xl p-4">
-                        <span class="text-xs font-mono text-sigma-accent uppercase">Sistemas y Patrones</span>
-                        <h3 class="font-bold text-base mt-1">Ciclos Modulares y Periodicidad</h3>
+                        <span class="text-xs font-mono text-sky-400 uppercase">Sistemas y Patrones</span>
+                        <h3 class="font-bold text-base mt-1 text-white">Ciclos Modulares y Periodicidad</h3>
                         <p class="text-sm text-sigma-muted mt-1.5 leading-relaxed">Cómo las secuencias infinitas generan ritmos finitos al observar sus residuos (como el ciclo de 28 pasos de Fibonacci módulo 13).</p>
                     </div>
                     <div class="bg-sigma-bg border border-sigma-border rounded-2xl p-4">
-                        <span class="text-xs font-mono text-sigma-teal uppercase">Acústica y Física</span>
-                        <h3 class="font-bold text-base mt-1">Escalas y Proporciones Armónicas</h3>
+                        <span class="text-xs font-mono text-sky-400 uppercase">Acústica y Física</span>
+                        <h3 class="font-bold text-base mt-1 text-white">Escalas y Proporciones Armónicas</h3>
                         <p class="text-sm text-sigma-muted mt-1.5 leading-relaxed">La relación entre la división de la octava en 12 semitonos y el retorno a la tónica en el paso 13.</p>
                     </div>
                     <div class="bg-sigma-bg border border-sigma-border rounded-2xl p-4">
-                        <span class="text-xs font-mono text-indigo-400 uppercase">Tecnología y Complejidad</span>
-                        <h3 class="font-bold text-base mt-1">Estructuras Auditables</h3>
+                        <span class="text-xs font-mono text-sky-400 uppercase">Tecnología y Complejidad</span>
+                        <h3 class="font-bold text-base mt-1 text-white">Estructuras Auditables</h3>
                         <p class="text-sm text-sigma-muted mt-1.5 leading-relaxed">Por qué documentar con código abierto y separar datos de interpretaciones fortalece cualquier investigación creativa.</p>
                     </div>
                     <div class="bg-sigma-bg border border-sigma-border rounded-2xl p-4">
-                        <span class="text-xs font-mono text-cyan-400 uppercase">Contexto Cultural</span>
-                        <h3 class="font-bold text-base mt-1">El 13 en el Tiempo y Calendarios</h3>
+                        <span class="text-xs font-mono text-sky-400 uppercase">Contexto Cultural</span>
+                        <h3 class="font-bold text-base mt-1 text-white">El 13 en el Tiempo y Calendarios</h3>
                         <p class="text-sm text-sigma-muted mt-1.5 leading-relaxed">Desde las ~12.37 lunaciones por año solar hasta la estructura de 13×20 = 260 días del Tzolk'in maya como curiosidad numérica.</p>
                     </div>
                 </div>
@@ -513,25 +524,25 @@
         <section id="view-ajustes" class="hidden space-y-5" aria-labelledby="heading-ajustes">
             <div class="bg-sigma-card border border-sigma-border rounded-2xl p-5 space-y-5">
                 <div>
-                    <h2 id="heading-ajustes" class="text-xl font-bold flex items-center gap-2">
-                        <i class="ph-duotone ph-sliders text-sigma-accent text-2xl"></i>
+                    <h2 id="heading-ajustes" class="text-xl font-bold flex items-center gap-2 text-white">
+                        <i class="ph-duotone ph-sliders text-sky-400 text-2xl"></i>
                         Ajustes y Accesibilidad
                     </h2>
                     <p class="text-sm text-sigma-muted mt-1">Configura la visualización cómoda y la conexión con tu grupo.</p>
                 </div>
 
                 <div class="bg-sigma-bg border border-sigma-border rounded-2xl p-4">
-                    <label class="font-bold text-base block mb-2">Tamaño de Letra (Lectura Cómoda)</label>
+                    <label class="font-bold text-base block mb-2 text-white">Tamaño de Letra (Lectura Cómoda)</label>
                     <div class="grid grid-cols-3 gap-2">
-                        <button onclick="setFontScale(1)" class="py-3 px-3 rounded-xl bg-sigma-card border border-sigma-border hover:border-sigma-accent font-semibold text-sm">Normal (100%)</button>
-                        <button onclick="setFontScale(1.15)" class="py-3 px-3 rounded-xl bg-sigma-card border border-sigma-border hover:border-sigma-accent font-semibold text-base">Grande (115%)</button>
-                        <button onclick="setFontScale(1.3)" class="py-3 px-3 rounded-xl bg-sigma-card border border-sigma-border hover:border-sigma-accent font-bold text-lg">Extra (130%)</button>
+                        <button onclick="setFontScale(1)" class="py-3 px-3 rounded-xl bg-sigma-accent text-white font-semibold text-sm">Normal (100%)</button>
+                        <button onclick="setFontScale(1.15)" class="py-3 px-3 rounded-xl bg-sigma-card border border-sigma-border hover:border-sigma-accent text-white font-semibold text-base">Grande (115%)</button>
+                        <button onclick="setFontScale(1.3)" class="py-3 px-3 rounded-xl bg-sigma-card border border-sigma-border hover:border-sigma-accent text-white font-bold text-lg">Extra (130%)</button>
                     </div>
                 </div>
 
                 <div class="bg-sigma-bg border border-sigma-border rounded-2xl p-4 flex items-center justify-between">
                     <div>
-                        <span class="font-bold text-base block">Modo Oscuro Azul Sigma-13</span>
+                        <span class="font-bold text-base block text-white">Modo Negro y Azul Sigma-13</span>
                         <span class="text-xs text-sigma-muted">Alto contraste para evitar fatiga visual</span>
                     </div>
                     <button id="theme-toggle-btn" onclick="toggleTheme()" class="bg-sigma-accent text-white font-bold px-4 py-2.5 rounded-xl text-sm">
@@ -539,15 +550,35 @@
                     </button>
                 </div>
 
-                <div class="bg-sigma-bg border border-emerald-500/40 rounded-2xl p-4">
-                    <h3 class="font-bold text-base text-emerald-400 flex items-center gap-2">
+                <!-- Conexión con Agente IA (Gemini) -->
+                <div class="bg-sigma-bg border border-sigma-accent rounded-2xl p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-base text-sky-400 flex items-center gap-2">
+                            <i class="ph-fill ph-sparkle text-xl"></i>
+                            Agente IA Sigma-13 (Gemini)
+                        </h3>
+                        <span id="ai-agent-status" class="text-xs font-mono px-2 py-0.5 rounded bg-sigma-card border border-sigma-border text-sigma-muted">Modo Local</span>
+                    </div>
+                    <p class="text-xs text-sigma-muted leading-relaxed">
+                        Pega tu clave gratuita de Google AI Studio (Gemini) para activar respuestas inteligentes en el chat. Se guarda solo en tu celular (nunca en GitHub).
+                    </p>
+                    <div class="flex gap-2">
+                        <input id="gemini-api-key-input" type="password" placeholder="AIzaSy..." class="flex-1 bg-sigma-card text-white border border-sigma-border focus:border-sigma-accent rounded-xl px-3.5 py-2.5 text-sm font-mono">
+                        <button onclick="saveGeminiKey()" class="bg-sigma-accent hover:bg-sigma-accentHover text-white font-bold px-4 py-2.5 rounded-xl text-sm shrink-0">
+                            Guardar
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-sigma-bg border border-sigma-accent rounded-2xl p-4">
+                    <h3 class="font-bold text-base text-sky-400 flex items-center gap-2">
                         <i class="ph-fill ph-whatsapp-logo text-xl"></i>
                         Dinámica para tus 13 Vinculados
                     </h3>
                     <p class="text-sm text-sigma-muted mt-1 leading-relaxed">
                         Comparte el mensaje de bienvenida oficial del proyecto en tu grupo de WhatsApp para explicar el sustento matemático y sonoro de Sigma-13.
                     </p>
-                    <button onclick="shareWelcomeGroupWhatsApp()" class="mt-3 w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition">
+                    <button onclick="shareWelcomeGroupWhatsApp()" class="mt-3 w-full bg-sigma-accent hover:bg-sigma-accentHover text-white font-bold py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition">
                         <i class="ph-bold ph-share-network text-lg"></i>
                         <span>Enviar Presentación al Grupo de WhatsApp</span>
                     </button>
@@ -560,7 +591,7 @@
     <!-- Barra de Navegación Inferior Táctil -->
     <nav aria-label="Menú principal de Sigma-13" class="fixed bottom-0 inset-x-0 z-40 bg-sigma-card/95 backdrop-blur-md border-t border-sigma-border px-1 py-1.5">
         <div class="max-w-3xl mx-auto grid grid-cols-7 gap-0.5">
-            <button onclick="navigateTo('chat')" data-nav="chat" class="nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-sigma-accent bg-sky-500/15 font-bold">
+            <button onclick="navigateTo('chat')" data-nav="chat" class="nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl bg-sigma-accent text-white font-bold">
                 <i class="ph-fill ph-chats-circle text-xl"></i>
                 <span class="text-[11px] mt-0.5 truncate w-full text-center">Chat</span>
             </button>
@@ -600,8 +631,8 @@
             
             msgEl.textContent = message;
             iconEl.className = type === 'audio' 
-                ? 'ph-fill ph-speaker-high text-sigma-accent text-2xl shrink-0 playing-indicator'
-                : 'ph-fill ph-check-circle text-sigma-accent text-2xl shrink-0';
+                ? 'ph-fill ph-speaker-high text-sky-400 text-2xl shrink-0 playing-indicator'
+                : 'ph-fill ph-check-circle text-sky-400 text-2xl shrink-0';
 
             container.classList.remove('opacity-0', 'translate-y-[-1rem]', 'pointer-events-none');
             clearTimeout(toastTimeout);
@@ -621,7 +652,7 @@
             document.querySelectorAll('.nav-btn').forEach(btn => {
                 const isActive = btn.getAttribute('data-nav') === viewId;
                 btn.className = isActive
-                    ? 'nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-sigma-accent bg-sky-500/15 font-bold'
+                    ? 'nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl bg-sigma-accent text-white font-bold'
                     : 'nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-sigma-muted hover:text-white';
             });
 
@@ -671,10 +702,10 @@
             const is169 = (plus13 % 169n === 0n) && n > 0;
             const periodEl = document.getElementById('res-periodicidad');
             if (is169) {
-                periodEl.className = 'mt-3 bg-sky-500/20 border border-sigma-accent rounded-xl p-3 text-sm text-sky-100 font-semibold';
+                periodEl.className = 'mt-3 bg-sigma-accent border border-sky-300 rounded-xl p-3 text-sm text-white font-semibold';
                 periodEl.textContent = `★ Coincidencia periódica (paso de 7): S(${n}) + 13 = ${plus13.toString()}, que es múltiplo exacto de 13² (169).`;
             } else {
-                periodEl.className = 'mt-3 bg-sky-500/10 border border-sky-400/30 rounded-xl p-3 text-sm text-sky-200';
+                periodEl.className = 'mt-3 bg-sigma-accent/20 border border-sigma-accent rounded-xl p-3 text-sm text-white';
                 periodEl.textContent = `S(${n}) + 13 = ${plus13.toString()}. Los múltiplos de 13² = 169 ocurren cada 7 pasos (n = 5, 12, 19, 26...).`;
             }
         }
@@ -689,11 +720,11 @@
             }
             if (val % 13 === 0) {
                 resEl.textContent = `✓ ${val} ES múltiplo exacto de 13 (${val} = 13 × ${val / 13}).`;
-                resEl.className = 'text-sm text-sigma-teal font-bold mt-2.5';
+                resEl.className = 'text-sm text-sky-400 font-bold mt-2.5';
             } else {
                 const rem = val % 13;
                 resEl.textContent = `✕ ${val} NO es múltiplo de 13 (residuo: ${rem}).`;
-                resEl.className = 'text-sm text-sky-300 font-semibold mt-2.5';
+                resEl.className = 'text-sm text-white font-semibold mt-2.5';
             }
         }
 
@@ -715,9 +746,9 @@
                 const fac = fibCache[i + 2] - 1n;
                 html += `
                     <tr class="hover:bg-white/5">
-                        <td class="p-3 font-bold text-sigma-accent">${i}</td>
-                        <td class="p-3 font-bold">${sn.toString()}</td>
-                        <td class="p-3 text-sigma-teal">13 × ${fac.toString()}</td>
+                        <td class="p-3 font-bold text-sky-400">${i}</td>
+                        <td class="p-3 font-bold text-white">${sn.toString()}</td>
+                        <td class="p-3 text-sky-300">13 × ${fac.toString()}</td>
                         <td class="p-3 text-xs text-sigma-muted font-sans">${notes[i] || '—'}</td>
                     </tr>
                 `;
@@ -787,7 +818,7 @@
             const badge = document.getElementById('audio-status-badge');
             if (badge) {
                 badge.textContent = `Sonando: ${freq} Hz`;
-                badge.className = 'text-xs font-mono px-2.5 py-1 rounded-lg bg-sky-500/20 border border-sigma-accent text-sigma-accent font-bold';
+                badge.className = 'text-xs font-mono px-2.5 py-1 rounded-lg bg-sigma-accent text-white font-bold';
             }
 
             showToast(`Reproduciendo ${label || freq + ' Hz'}`, 'audio');
@@ -804,25 +835,25 @@
             ];
 
             document.getElementById('main-freq-grid').innerHTML = mainFreqs.map(f => `
-                <button onclick="playTone(${f.hz}, '${f.hz} Hz · ${f.note}')" aria-label="Reproducir ${f.hz} hercios, ${f.note}" class="bg-sigma-bg hover:border-sigma-accent border border-sigma-border rounded-2xl p-3.5 text-left transition flex flex-col justify-between">
+                <button onclick="playTone(${f.hz}, '${f.hz} Hz · ${f.note}')" aria-label="Reproducir ${f.hz} hercios, ${f.note}" class="bg-sigma-bg hover:bg-sigma-accent/20 border border-sigma-accent rounded-2xl p-3.5 text-left transition flex flex-col justify-between">
                     <div class="flex items-center justify-between w-full">
-                        <span class="font-mono text-xl font-extrabold text-sigma-accent">${f.hz}</span>
-                        <i class="ph-fill ph-play-circle text-sigma-teal text-xl"></i>
+                        <span class="font-mono text-xl font-extrabold text-sky-400">${f.hz}</span>
+                        <i class="ph-fill ph-play-circle text-white text-xl"></i>
                     </div>
-                    <span class="text-xs text-sigma-muted mt-1.5 leading-snug">${f.note}</span>
+                    <span class="text-xs text-white/90 mt-1.5 leading-snug">${f.note}</span>
                 </button>
             `).join('');
 
             const goldenFreqs = [369, 594, 963, 1557];
             document.getElementById('golden-freq-grid').innerHTML = goldenFreqs.map(hz => `
-                <button onclick="playTone(${hz}, 'Variante Áurea ${hz} Hz')" class="bg-sigma-card hover:border-sigma-accent border border-sigma-border rounded-xl py-3 px-2 text-center font-mono font-bold text-sigma-accent transition">
+                <button onclick="playTone(${hz}, 'Variante Áurea ${hz} Hz')" class="bg-sigma-accent hover:bg-sigma-accentHover text-white rounded-xl py-3 px-2 text-center font-mono font-bold transition">
                     ${hz} Hz
                 </button>
             `).join('');
 
             const sigmaFreqs = [156, 260, 429, 702, 1144];
             document.getElementById('sigma-freq-grid').innerHTML = sigmaFreqs.map(hz => `
-                <button onclick="playTone(${hz}, 'Término Sigma-13: ${hz} Hz')" class="bg-sigma-card hover:border-sigma-teal border border-sigma-border rounded-xl py-2.5 px-2 text-center font-mono font-bold text-sigma-teal transition">
+                <button onclick="playTone(${hz}, 'Término Sigma-13: ${hz} Hz')" class="bg-sigma-accent hover:bg-sigma-accentHover text-white rounded-xl py-2.5 px-2 text-center font-mono font-bold transition">
                     ${hz} Hz
                 </button>
             `).join('');
@@ -835,7 +866,7 @@
                 { name: 'Do (13ª)', hz: 523.25, oct: true }
             ];
             document.getElementById('musical-notes-grid').innerHTML = notes.map(n => `
-                <button onclick="playTone(${n.hz}, 'Nota ${n.name} (${n.hz} Hz)')" class="${n.oct ? 'bg-sky-500/20 border-sigma-accent text-sigma-accent font-extrabold' : 'bg-sigma-card border-sigma-border text-sigma-text'} border hover:border-sigma-accent rounded-xl py-2.5 px-2 text-center text-xs font-mono transition">
+                <button onclick="playTone(${n.hz}, 'Nota ${n.name} (${n.hz} Hz)')" class="${n.oct ? 'bg-sigma-accent text-white font-extrabold' : 'bg-sigma-card border-sigma-border text-white'} border hover:border-sigma-accent rounded-xl py-2.5 px-2 text-center text-xs font-mono transition">
                     ${n.name}
                 </button>
             `).join('');
@@ -855,7 +886,7 @@
                 item.className = 'bg-sigma-bg border border-sigma-border rounded-xl p-3 flex items-center justify-between gap-3';
                 item.innerHTML = `
                     <div class="truncate">
-                        <p class="font-semibold text-sm truncate">${file.name}</p>
+                        <p class="font-semibold text-sm text-white truncate">${file.name}</p>
                         <span class="text-xs text-sigma-muted">${(file.size / (1024 * 1024)).toFixed(2)} MB</span>
                     </div>
                     <button class="bg-sigma-accent text-white font-bold px-3.5 py-2 rounded-lg text-xs shrink-0 flex items-center gap-1">
@@ -897,12 +928,12 @@
             if (mode === 'sigma') {
                 btnSigma.className = 'px-3.5 py-2 rounded-lg text-sm font-bold transition bg-sigma-accent text-white';
                 btnAbierto.className = 'px-3.5 py-2 rounded-lg text-sm font-bold transition text-sigma-muted hover:text-white';
-                banner.className = 'bg-sky-500/10 border border-sky-400/30 rounded-xl p-3 text-sm text-sky-200 mb-4';
+                banner.className = 'bg-sigma-accent/20 border border-sigma-accent rounded-xl p-3 text-sm text-white mb-4';
                 banner.innerHTML = '<strong>Modo Sigma Activo:</strong> Respuestas estrictamente fieles a la formalización matemática (S(n)), auditoría de rigor y estructura del eje 13.';
             } else {
-                btnAbierto.className = 'px-3.5 py-2 rounded-lg text-sm font-bold transition bg-sigma-teal text-white';
+                btnAbierto.className = 'px-3.5 py-2 rounded-lg text-sm font-bold transition bg-sigma-accent text-white';
                 btnSigma.className = 'px-3.5 py-2 rounded-lg text-sm font-bold transition text-sigma-muted hover:text-white';
-                banner.className = 'bg-emerald-500/10 border border-emerald-400/30 rounded-xl p-3 text-sm text-emerald-200 mb-4';
+                banner.className = 'bg-sigma-accent/20 border border-sigma-accent rounded-xl p-3 text-sm text-white mb-4';
                 banner.innerHTML = '<strong>Modo Abierto Activo:</strong> Conversación exploratoria, creativa y reflexiva sobre patrones, música y conocimiento amplio.';
             }
         }
@@ -921,14 +952,78 @@
             appendChatBubble('Tú', query, 'user');
             input.value = '';
 
-            setTimeout(() => {
-                const reply = generateSigmaReply(query, currentChatMode);
-                appendChatBubble(
-                    currentChatMode === 'sigma' ? 'Sistema · Modo Sigma' : 'Sistema · Modo Abierto',
-                    reply,
-                    currentChatMode
-                );
-            }, 350);
+            const apiKey = localStorage.getItem('sigma13_gemini_key');
+            if (apiKey) {
+                fetchGeminiAgentReply(query, currentChatMode, apiKey);
+            } else {
+                setTimeout(() => {
+                    const reply = generateSigmaReply(query, currentChatMode);
+                    appendChatBubble(
+                        currentChatMode === 'sigma' ? 'Sistema · Modo Sigma' : 'Sistema · Modo Abierto',
+                        reply,
+                        currentChatMode
+                    );
+                }, 350);
+            }
+        }
+
+        async function fetchGeminiAgentReply(query, mode, apiKey) {
+            const typingId = 'typing-' + Date.now();
+            const container = document.getElementById('chat-messages');
+            const loadingDiv = document.createElement('div');
+            loadingDiv.id = typingId;
+            loadingDiv.className = 'bg-sigma-bg border border-sigma-border rounded-2xl p-4 mr-4 text-sm text-sky-400 font-mono';
+            loadingDiv.textContent = 'Agente Sigma-13 procesando...';
+            container.appendChild(loadingDiv);
+            container.scrollTop = container.scrollHeight;
+
+            const systemInstruction = mode === 'sigma'
+                ? 'Eres el Agente Oficial de Sigma-13 en Modo Sigma. Responde en español, con rigor matemático y precisión. Fórmula: S(n) = 13 * (F(n+2) - 1). Separa siempre lo comprobable (divisibilidad por 13, convergencia a phi=1.618034, múltiplos Hz/BPM) de lo no comprobable (relato personal de S-13: 12 ondas más 1). Sé claro, estructurado y breve.'
+                : 'Eres el Agente de Sigma-13 en Modo Abierto. Responde en español con tono cálido, reflexivo y creativo sobre patrones, música, proporciones áureas y conocimiento abierto, manteniendo respeto por la estructura de Sigma-13.';
+
+            try {
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: `${systemInstruction}\n\nPregunta del usuario: ${query}` }] }]
+                    })
+                });
+                const data = await response.json();
+                document.getElementById(typingId)?.remove();
+
+                if (data.candidates && data.candidates[0]?.content?.parts?.[0]?.text) {
+                    const aiText = data.candidates[0].content.parts[0].text;
+                    appendChatBubble(
+                        mode === 'sigma' ? 'Agente IA · Modo Sigma' : 'Agente IA · Modo Abierto',
+                        aiText,
+                        mode
+                    );
+                } else {
+                    throw new Error('Respuesta no válida');
+                }
+            } catch (err) {
+                document.getElementById(typingId)?.remove();
+                const fallback = generateSigmaReply(query, mode);
+                appendChatBubble('Sistema (Respaldo Local)', fallback, mode);
+                showToast('No se pudo conectar con Gemini; usando respuesta local.');
+            }
+        }
+
+        function saveGeminiKey() {
+            const val = document.getElementById('gemini-api-key-input').value.trim();
+            const statusEl = document.getElementById('ai-agent-status');
+            if (!val) {
+                localStorage.removeItem('sigma13_gemini_key');
+                statusEl.textContent = 'Modo Local';
+                statusEl.className = 'text-xs font-mono px-2 py-0.5 rounded bg-sigma-card border border-sigma-border text-sigma-muted';
+                showToast('Clave eliminada. Chat en modo local.');
+                return;
+            }
+            localStorage.setItem('sigma13_gemini_key', val);
+            statusEl.textContent = 'Agente Activo';
+            statusEl.className = 'text-xs font-mono px-2 py-0.5 rounded bg-sigma-accent text-white font-bold';
+            showToast('Agente IA Gemini conectado en tu dispositivo.');
         }
 
         function appendChatBubble(sender, text, type) {
@@ -936,12 +1031,12 @@
             const div = document.createElement('div');
             
             if (type === 'user') {
-                div.className = 'bg-sky-500/15 border border-sky-400/40 rounded-2xl p-4 ml-6';
+                div.className = 'bg-sigma-accent text-white rounded-2xl p-4 ml-6';
             } else {
-                div.className = 'bg-sigma-bg border border-sigma-border rounded-2xl p-4 mr-4';
+                div.className = 'bg-sigma-bg border border-sigma-border text-white rounded-2xl p-4 mr-4';
             }
 
-            const badgeColor = type === 'user' ? 'text-sky-300' : (type === 'sigma' ? 'text-sigma-accent' : 'text-sigma-teal');
+            const badgeColor = type === 'user' ? 'text-white/90' : 'text-sky-400';
             div.innerHTML = `
                 <span class="text-xs font-mono font-bold uppercase tracking-wider ${badgeColor} block mb-1">${sender}</span>
                 <p class="text-base leading-relaxed">${text}</p>
@@ -985,7 +1080,7 @@
             const list = document.getElementById('documents-list');
             list.innerHTML = docs.map(d => `
                 <article class="bg-sigma-bg border border-sigma-border rounded-2xl p-4">
-                    <h4 class="font-bold text-base text-sigma-text">${d.title}</h4>
+                    <h4 class="font-bold text-base text-white">${d.title}</h4>
                     <p class="text-sm text-sigma-muted mt-1.5 leading-relaxed whitespace-pre-line">${d.body}</p>
                 </article>
             `).join('');
@@ -1037,7 +1132,7 @@
                 html.classList.add('dark');
                 html.classList.remove('light-mode');
                 btn.textContent = 'Oscuro Activo';
-                showToast('Modo oscuro azul activado.');
+                showToast('Modo negro y azul activado.');
             }
         }
 
@@ -1068,11 +1163,43 @@
             shareWelcomeGroupWhatsApp();
         }
 
+        function initManifest() {
+            const manifest = {
+                name: 'SIGMA-13 · Eje Matemático-Frecuencial',
+                short_name: 'SIGMA-13',
+                start_url: window.location.href,
+                display: 'standalone',
+                background_color: '#05070A',
+                theme_color: '#05070A',
+                icons: [{
+                    src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%2305070A'/%3E%3Crect x='32' y='32' width='448' height='448' rx='88' fill='none' stroke='%230284C7' stroke-width='24'/%3E%3Ctext x='256' y='312' text-anchor='middle' fill='%2338BDF8' font-family='monospace' font-weight='bold' font-size='176'%3E%CE%A313%3C/text%3E%3C/svg%3E",
+                    sizes: '512x512',
+                    type: 'image/svg+xml',
+                    purpose: 'any maskable'
+                }]
+            };
+            const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+            const link = document.getElementById('pwa-manifest-link');
+            if (link) link.href = URL.createObjectURL(blob);
+        }
+
         window.onload = function() {
+            initManifest();
             calculateSigma();
             renderSequenceTable();
             renderFrequencies();
             loadDocuments();
+
+            const savedKey = localStorage.getItem('sigma13_gemini_key');
+            if (savedKey) {
+                const input = document.getElementById('gemini-api-key-input');
+                const statusEl = document.getElementById('ai-agent-status');
+                if (input) input.value = savedKey;
+                if (statusEl) {
+                    statusEl.textContent = 'Agente Activo';
+                    statusEl.className = 'text-xs font-mono px-2 py-0.5 rounded bg-sigma-accent text-white font-bold';
+                }
+            }
         };
     </script>
 </body>
