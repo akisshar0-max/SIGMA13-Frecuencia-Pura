@@ -1,0 +1,1081 @@
+```html
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Sigma-13 | Coherencia, Estructuras y Conocimiento Abierto</title>
+    
+    <!-- Tailwind CSS para diseño responsivo y accesible -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Fuente Inter para máxima legibilidad -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Iconos Phosphor (limpios y claros) -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        sigma: {
+                            bg: '#080C14',       // Azul noche muy profundo (sin deslumbramiento)
+                            card: '#101827',     // Superficie elevada azul pizarra oscuro
+                            border: '#1E2D45',   // Borde azul definido para alto contraste
+                            accent: '#0284C7',   // Azul Sigma-13 intenso y nítido para contraste con blanco
+                            accentHover: '#0369A1',
+                            teal: '#34D399',     // Verde esmeralda claro para datos verificados
+                            text: '#F8FAFC',     // Blanco hueso legible
+                            muted: '#94A3B8'     // Gris azulado accesible
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --font-scale: 1;
+        }
+        html {
+            font-size: calc(16px * var(--font-scale));
+            scroll-behavior: smooth;
+        }
+        body {
+            background-color: #080C14;
+            color: #F8FAFC;
+            -webkit-tap-highlight-color: rgba(56, 189, 248, 0.25);
+        }
+        .light-mode body {
+            background-color: #F0F7FF;
+            color: #0F172A;
+        }
+        *:focus-visible {
+            outline: 3px solid #38BDF8;
+            outline-offset: 2px;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.8; }
+            50% { transform: scale(1.05); opacity: 0.4; }
+            100% { transform: scale(0.95); opacity: 0.8; }
+        }
+        .playing-indicator {
+            animation: pulse-ring 2s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-400 selection:text-slate-950">
+
+    <!-- Notificación Toast Accesible -->
+    <div id="toast-container" role="status" aria-live="polite" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-11/12 max-w-md pointer-events-none transition-all duration-300 opacity-0 translate-y-[-1rem]">
+        <div id="toast-box" class="bg-sigma-card border-2 border-sigma-accent text-sigma-text px-5 py-4 rounded-2xl shadow-2xl flex items-center gap-3">
+            <i id="toast-icon" class="ph-fill ph-check-circle text-sigma-accent text-2xl shrink-0"></i>
+            <p id="toast-message" class="text-base font-medium leading-snug"></p>
+        </div>
+    </div>
+
+    <!-- Cabecera Superior Fija -->
+    <header class="sticky top-0 z-40 bg-sigma-bg/95 backdrop-blur-md border-b border-sigma-border px-4 py-3">
+        <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-sky-500/15 border-2 border-sigma-accent flex items-center justify-center text-sigma-accent font-mono font-bold text-xl" aria-hidden="true">
+                    Σ13
+                </div>
+                <div>
+                    <h1 class="text-lg font-extrabold tracking-tight leading-none">SIGMA-13</h1>
+                    <p class="text-xs text-sigma-muted mt-1">Eje Matemático-Frecuencial</p>
+                </div>
+            </div>
+
+            <!-- Accesos rápidos -->
+            <div class="flex items-center gap-2">
+                <button id="global-stop-btn" onclick="stopAllAudio()" aria-label="Detener todo sonido activo" class="hidden items-center gap-1.5 bg-red-600 hover:bg-red-700 text-white font-semibold px-3.5 py-2.5 rounded-xl text-sm shadow-lg transition">
+                    <i class="ph-fill ph-stop-circle text-lg"></i>
+                    <span>Silenciar</span>
+                </button>
+                <button onclick="shareAppToWhatsApp()" aria-label="Compartir enlace de Sigma-13 en grupo de WhatsApp" class="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-3.5 py-2.5 rounded-xl text-sm shadow-md transition">
+                    <i class="ph-fill ph-whatsapp-logo text-lg"></i>
+                    <span class="hidden sm:inline">Grupo 13</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenedor Principal de Vistas -->
+    <main id="main-content" class="flex-1 max-w-3xl w-full mx-auto px-4 pt-5 pb-28">
+
+        <!-- =========================================================
+             SECCIÓN 1: CHAT DUAL (MODO SIGMA / MODO ABIERTO)
+             ========================================================= -->
+        <section id="view-chat" class="space-y-5" aria-labelledby="heading-chat">
+            <div class="bg-sigma-card border border-sigma-border rounded-2xl p-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <div>
+                        <h2 id="heading-chat" class="text-xl font-bold flex items-center gap-2">
+                            <i class="ph-duotone ph-chats-circle text-sigma-accent text-2xl"></i>
+                            Diálogo Sigma-13
+                        </h2>
+                        <p class="text-sm text-sigma-muted mt-1">Elige la precisión formal o la exploración abierta.</p>
+                    </div>
+                    
+                    <div role="group" aria-label="Selector de modo de conversación" class="grid grid-cols-2 bg-sigma-bg p-1 rounded-xl border border-sigma-border">
+                        <button id="btn-mode-sigma" onclick="setChatMode('sigma')" aria-pressed="true" class="px-3.5 py-2 rounded-lg text-sm font-bold transition bg-sigma-accent text-white">
+                            Modo Sigma
+                        </button>
+                        <button id="btn-mode-abierto" onclick="setChatMode('abierto')" aria-pressed="false" class="px-3.5 py-2 rounded-lg text-sm font-bold transition text-sigma-muted hover:text-white">
+                            Modo Abierto
+                        </button>
+                    </div>
+                </div>
+
+                <div id="chat-mode-banner" class="bg-sky-500/10 border border-sky-400/30 rounded-xl p-3 text-sm text-sky-200 mb-4">
+                    <strong>Modo Sigma Activo:</strong> Respuestas estrictamente fieles a la formalización matemática (S(n)), auditoría de rigor y estructura del eje 13.
+                </div>
+
+                <div id="chat-messages" role="log" aria-live="polite" class="space-y-4 max-h-[46vh] overflow-y-auto pr-1 mb-4">
+                    <div class="bg-sigma-bg border border-sigma-border rounded-2xl p-4">
+                        <span class="text-xs font-mono font-bold uppercase tracking-wider text-sigma-accent block mb-1">Sistema · Modo Sigma</span>
+                        <p class="text-base leading-relaxed">Bienvenido al núcleo de consulta de <strong>Sigma-13</strong>. Puedes preguntarme sobre la forma cerrada S(n) = 13 × (F(n+2) - 1), por qué el 13 es el eje, los 3 álbumes auditados o cambiar a <em>Modo Abierto</em> para explorar patrones y reflexiones.</p>
+                    </div>
+                </div>
+
+                <div class="flex gap-2 overflow-x-auto no-scrollbar pb-3 mb-2" aria-label="Consultas rápidas">
+                    <button onclick="sendQuickPrompt('¿Por qué el 13 es el eje?')" class="shrink-0 bg-sigma-bg hover:border-sigma-accent border border-sigma-border text-sm px-3.5 py-2 rounded-xl transition">
+                        ¿Por qué el 13 es el eje?
+                    </button>
+                    <button onclick="sendQuickPrompt('Diferencia entre lo comprobable y el relato')" class="shrink-0 bg-sigma-bg hover:border-sigma-accent border border-sigma-border text-sm px-3.5 py-2 rounded-xl transition">
+                        Auditoría: ¿Qué se comprueba?
+                    </button>
+                    <button onclick="sendQuickPrompt('Relación con 741 Hz y los álbumes')" class="shrink-0 bg-sigma-bg hover:border-sigma-accent border border-sigma-border text-sm px-3.5 py-2 rounded-xl transition">
+                        741 Hz y Álbumes
+                    </button>
+                </div>
+
+                <form onsubmit="handleChatSubmit(event)" class="flex gap-2">
+                    <label for="chat-input" class="sr-only">Escribe tu consulta para Sigma-13</label>
+                    <input id="chat-input" type="text" placeholder="Escribe tu pregunta aquí..." autocomplete="off" class="flex-1 bg-sigma-bg border-2 border-sigma-border focus:border-sigma-accent rounded-xl px-4 py-3.5 text-base text-sigma-text placeholder-sigma-muted">
+                    <button type="submit" aria-label="Enviar mensaje" class="bg-sigma-accent hover:bg-sigma-accentHover text-white font-bold px-5 py-3.5 rounded-xl flex items-center justify-center transition shrink-0">
+                        <i class="ph-bold ph-paper-plane-right text-xl"></i>
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             SECCIÓN 2: SECUENCIA S(n) Y CALCULADORA
+             ========================================================= -->
+        <section id="view-secuencia" class="hidden space-y-5" aria-labelledby="heading-secuencia">
+            <div class="bg-sigma-card border border-sigma-border rounded-2xl p-5">
+                <h2 id="heading-secuencia" class="text-xl font-bold flex items-center gap-2">
+                    <i class="ph-duotone ph-function text-sigma-accent text-2xl"></i>
+                    Secuencia Sigma-13
+                </h2>
+                <p class="text-sm text-sigma-muted mt-1">Forma cerrada: <code class="font-mono text-sigma-accent font-semibold">S(n) = 13 × (F(n+2) - 1)</code></p>
+
+                <div class="mt-5 bg-sigma-bg border border-sigma-border rounded-2xl p-4">
+                    <label for="n-input" class="block text-sm font-bold uppercase tracking-wide text-sigma-muted mb-2">
+                        Ingresa el paso <span class="text-sigma-accent font-mono">n</span> (de 0 a 60):
+                    </label>
+                    <div class="flex items-center gap-3">
+                        <button onclick="stepN(-1)" aria-label="Disminuir n en 1" class="w-12 h-12 rounded-xl bg-sigma-card border border-sigma-border hover:border-sigma-accent font-bold text-xl flex items-center justify-center">-</button>
+                        <input id="n-input" type="number" min="0" max="60" value="6" oninput="calculateSigma()" class="flex-1 text-center font-mono text-2xl font-bold bg-sigma-card border-2 border-sigma-border focus:border-sigma-accent rounded-xl py-2.5">
+                        <button onclick="stepN(1)" aria-label="Aumentar n en 1" class="w-12 h-12 rounded-xl bg-sigma-card border border-sigma-border hover:border-sigma-accent font-bold text-xl flex items-center justify-center">+</button>
+                    </div>
+
+                    <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3" aria-live="polite">
+                        <div class="bg-sigma-card border border-sigma-border rounded-xl p-3.5">
+                            <span class="text-xs text-sigma-muted block">Valor Exacto S(n)</span>
+                            <span id="res-sn" class="font-mono text-2xl font-extrabold text-sigma-accent break-all">260</span>
+                            <span id="res-factor" class="text-xs font-mono text-sigma-teal block mt-1">= 13 × 20</span>
+                        </div>
+                        <div class="bg-sigma-card border border-sigma-border rounded-xl p-3.5">
+                            <span class="text-xs text-sigma-muted block">Cociente S(n) / S(n-1) → φ</span>
+                            <span id="res-phi" class="font-mono text-2xl font-extrabold text-sigma-text">1.666667</span>
+                            <span class="text-xs text-sigma-muted block mt-1">Meta áurea: 1.618034</span>
+                        </div>
+                    </div>
+
+                    <div id="res-periodicidad" class="mt-3 bg-sky-500/10 border border-sky-400/30 rounded-xl p-3 text-sm text-sky-200">
+                        S(n) + 13 = 273. (Múltiplo de 13² = 169 ocurre cuando n+2 es múltiplo de 7, ej. n = 5, 12, 19, 26).
+                    </div>
+
+                    <button onclick="shareCalculationWhatsApp()" class="mt-4 w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition">
+                        <i class="ph-fill ph-whatsapp-logo text-xl"></i>
+                        <span>Compartir este cálculo en el Grupo</span>
+                    </button>
+                </div>
+
+                <div class="mt-5 bg-sigma-bg border border-sigma-border rounded-2xl p-4">
+                    <h3 class="font-bold text-base mb-2 flex items-center gap-2">
+                        <i class="ph-bold ph-check-square-offset text-sigma-accent"></i>
+                        Verificador de Múltiplos de 13 (Hz, BPM o Números)
+                    </h3>
+                    <div class="flex gap-2">
+                        <label for="check-13-input" class="sr-only">Número a verificar</label>
+                        <input id="check-13-input" type="number" placeholder="Ej: 741, 260, 1144..." oninput="verifyMultiple13()" class="flex-1 bg-sigma-card border border-sigma-border focus:border-sigma-accent rounded-xl px-4 py-3 font-mono text-base">
+                    </div>
+                    <p id="check-13-result" class="text-sm text-sigma-muted mt-2.5">Ingresa cualquier frecuencia, tempo o cifra para comprobar su relación exacta con 13.</p>
+                </div>
+
+                <div class="mt-5">
+                    <h3 class="font-bold text-base mb-3">Tabla de Primeros Términos (n = 0 a 12)</h3>
+                    <div class="overflow-x-auto rounded-xl border border-sigma-border">
+                        <table class="w-full text-left border-collapse font-mono text-sm">
+                            <thead class="bg-sigma-bg text-sigma-muted border-b border-sigma-border">
+                                <tr>
+                                    <th class="p-3">n</th>
+                                    <th class="p-3">S(n)</th>
+                                    <th class="p-3">Factor (÷13)</th>
+                                    <th class="p-3">Nota</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sequence-table-body" class="divide-y divide-sigma-border bg-sigma-card">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             SECCIÓN 3: FRECUENCIAS, TONOS Y NOTAS MUSICALES
+             ========================================================= -->
+        <section id="view-frecuencias" class="hidden space-y-5" aria-labelledby="heading-frecuencias">
+            <div class="bg-sigma-card border border-sigma-border rounded-2xl p-5">
+                <div class="flex items-start justify-between gap-2">
+                    <div>
+                        <h2 id="heading-frecuencias" class="text-xl font-bold flex items-center gap-2">
+                            <i class="ph-duotone ph-waveform text-sigma-accent text-2xl"></i>
+                            Frecuencias y Tonos
+                        </h2>
+                        <p class="text-sm text-sigma-muted mt-1">Toca cualquier frecuencia para escuchar su tono puro en tiempo real.</p>
+                    </div>
+                    <span id="audio-status-badge" class="text-xs font-mono px-2.5 py-1 rounded-lg bg-sigma-bg border border-sigma-border text-sigma-muted">
+                        Silencio
+                    </span>
+                </div>
+
+                <h3 class="font-bold text-sm uppercase tracking-wider text-sigma-accent mt-5 mb-3">Frecuencias Principales</h3>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3" id="main-freq-grid"></div>
+
+                <div class="mt-6 bg-sigma-bg border border-sigma-border rounded-2xl p-4">
+                    <h3 class="font-bold text-base text-sigma-accent flex items-center gap-2">
+                        <i class="ph-bold ph-spiral"></i>
+                        Variante Áurea (Línea de 369)
+                    </h3>
+                    <p class="text-xs text-sigma-muted mt-1 mb-3">Progresión: 369 → 594 → 963 → 1557 Hz</p>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="golden-freq-grid"></div>
+                </div>
+
+                <div class="mt-5 bg-sigma-bg border border-sigma-border rounded-2xl p-4">
+                    <h3 class="font-bold text-base text-sigma-teal flex items-center gap-2">
+                        <i class="ph-bold ph-music-notes"></i>
+                        Frecuencias S(n) en Código Persistente
+                    </h3>
+                    <p class="text-xs text-sigma-muted mt-1 mb-3">Términos directos de Sigma-13 en Hz: 156 · 260 · 429 · 702 · 1144 Hz</p>
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2" id="sigma-freq-grid"></div>
+                </div>
+
+                <div class="mt-5 bg-sigma-bg border border-sigma-border rounded-2xl p-4">
+                    <h3 class="font-bold text-base mb-1">Escala Cromática: 12 Semitonos + 1 (Octava 13)</h3>
+                    <p class="text-xs text-sigma-muted mb-3">Toca para probar las notas musicales de la estructura (Do4 a Do5).</p>
+                    <div class="grid grid-cols-4 sm:grid-cols-7 gap-2" id="musical-notes-grid"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             SECCIÓN 4: ÁLBUMES Y REPRODUCTOR DE PISTAS
+             ========================================================= -->
+        <section id="view-albumes" class="hidden space-y-5" aria-labelledby="heading-albumes">
+            <div class="bg-sigma-card border border-sigma-border rounded-2xl p-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 id="heading-albumes" class="text-xl font-bold flex items-center gap-2">
+                            <i class="ph-duotone ph-disc text-sigma-accent text-2xl"></i>
+                            Álbumes y Pistas
+                        </h2>
+                        <p class="text-sm text-sigma-muted mt-1">3 Álbumes auditados + 1 en fase de expansión.</p>
+                    </div>
+                    
+                    <label class="cursor-pointer bg-sigma-accent hover:bg-sigma-accentHover text-white font-bold px-4 py-2.5 rounded-xl text-sm flex items-center justify-center gap-2 transition shrink-0">
+                        <i class="ph-bold ph-upload-simple text-lg"></i>
+                        <span>Introducir Pista (MP3/WAV)</span>
+                        <input type="file" accept="audio/*" multiple onchange="handleAudioUpload(event)" class="hidden">
+                    </label>
+                </div>
+
+                <div id="custom-player-box" class="hidden mt-4 bg-sigma-bg border-2 border-sigma-accent rounded-2xl p-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-mono uppercase text-sigma-accent font-bold">Reproduciendo Pista</span>
+                        <span id="player-album-tag" class="text-xs bg-sigma-card px-2 py-0.5 rounded border border-sigma-border">Pista Cargada</span>
+                    </div>
+                    <p id="player-track-title" class="font-bold text-base truncate mb-3">Nombre de la pista</p>
+                    <audio id="html-audio-player" controls class="w-full h-11 rounded-lg"></audio>
+                </div>
+
+                <div id="uploaded-tracks-container" class="hidden mt-4 space-y-2">
+                    <h3 class="text-sm font-bold text-sigma-accent uppercase tracking-wider">Pistas Introducidas en esta Sesión</h3>
+                    <div id="uploaded-tracks-list" class="space-y-2"></div>
+                </div>
+
+                <div class="mt-6 space-y-4">
+                    <article class="bg-sigma-bg border border-sigma-border rounded-2xl p-4">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-md bg-sky-500/15 text-sigma-accent border border-sky-400/30">CONSOLIDADO · ÁLBUM I</span>
+                            <span class="text-xs font-mono text-sigma-muted">Eje: 741 Hz (3×13×19)</span>
+                        </div>
+                        <h3 class="text-lg font-extrabold text-sigma-text">1. Génesis Resonante</h3>
+                        <p class="text-sm text-sigma-muted mt-1 leading-relaxed">Origen + variante áurea + frecuencia madre 741 Hz. El pulso inicial donde la vibración establece su primer sostén.</p>
+                        <div class="mt-3 flex flex-wrap gap-2">
+                            <button onclick="playTone(741, 'Génesis Resonante · 741 Hz')" class="bg-sigma-card hover:border-sigma-accent border border-sigma-border text-sm font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition">
+                                <i class="ph-fill ph-play text-sigma-accent"></i> Escuchar Pulso 741 Hz
+                            </button>
+                        </div>
+                    </article>
+
+                    <article class="bg-sigma-bg border border-sigma-border rounded-2xl p-4">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-md bg-sky-500/15 text-sigma-accent border border-sky-400/30">CONSOLIDADO · ÁLBUM II</span>
+                            <span class="text-xs font-mono text-sigma-muted">Base: 137 Hz</span>
+                        </div>
+                        <h3 class="text-lg font-extrabold text-sigma-text">2. Eco</h3>
+                        <p class="text-sm text-sigma-muted mt-1 leading-relaxed">Fibonacci escalado desde 137. Resonancia, propagación y retorno estructural sin pérdida de coherencia.</p>
+                        <div class="mt-3 flex flex-wrap gap-2">
+                            <button onclick="playTone(137, 'Eco · Base 137 Hz')" class="bg-sigma-card hover:border-sigma-accent border border-sigma-border text-sm font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition">
+                                <i class="ph-fill ph-play text-sigma-accent"></i> Escuchar Base 137 Hz
+                            </button>
+                        </div>
+                    </article>
+
+                    <article class="bg-sigma-bg border border-sigma-border rounded-2xl p-4">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-md bg-sky-500/15 text-sigma-accent border border-sky-400/30">CONSOLIDADO · ÁLBUM III</span>
+                            <span class="text-xs font-mono text-sigma-muted">BPM Múltiplos de 13</span>
+                        </div>
+                        <h3 class="text-lg font-extrabold text-sigma-text">3. Código Persistente</h3>
+                        <p class="text-sm text-sigma-muted mt-1 leading-relaxed">Sigma-13 invertido. La estructura que se sostiene usando frecuencias directas de la secuencia (1144, 702, 429, 260 y 156 Hz) y tempos de 78 a 143 BPM.</p>
+                        <div class="mt-3 flex flex-wrap gap-2">
+                            <button onclick="playTone(260, 'Código Persistente · S(6) = 260 Hz')" class="bg-sigma-card hover:border-sigma-accent border border-sigma-border text-sm font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition">
+                                <i class="ph-fill ph-play text-sigma-accent"></i> Escuchar S(6) = 260 Hz
+                            </button>
+                        </div>
+                    </article>
+
+                    <article class="bg-sigma-bg border border-sky-400/50 rounded-2xl p-4">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-md bg-emerald-500/15 text-sigma-teal border border-emerald-400/30">EN EXPANSIÓN · ÁLBUM IV</span>
+                            <span class="text-xs font-mono text-sigma-muted">Línea 369 + φ</span>
+                        </div>
+                        <h3 class="text-lg font-extrabold text-sigma-text">4. Materia Viva</h3>
+                        <p class="text-sm text-sigma-muted mt-1 leading-relaxed">La estructura hecha cuerpo. Donde el número se vuelve proceso que crece, se organiza y permanece vivo sin perder el eje. Se apoya en φ como principio de crecimiento y en el despliegue vivo de la línea de 369.</p>
+                        <div class="mt-3 flex flex-wrap gap-2">
+                            <button onclick="playTone(369, 'Materia Viva · Línea 369 Hz')" class="bg-sigma-card hover:border-sigma-accent border border-sigma-border text-sm font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition">
+                                <i class="ph-fill ph-play text-sigma-accent"></i> Escuchar Línea 369 Hz
+                            </button>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             SECCIÓN 5: COMPENDIO Y BIBLIOTECA DOCUMENTAL
+             ========================================================= -->
+        <section id="view-compendio" class="hidden space-y-5" aria-labelledby="heading-compendio">
+            <div class="bg-sigma-card border border-sigma-border rounded-2xl p-5">
+                <h2 id="heading-compendio" class="text-xl font-bold flex items-center gap-2">
+                    <i class="ph-duotone ph-books text-sigma-accent text-2xl"></i>
+                    Compendio y Biblioteca Documental
+                </h2>
+                <p class="text-sm text-sigma-muted mt-1">Documento Maestro auditado: rigor verificable y memoria viva.</p>
+
+                <div class="grid grid-cols-2 gap-2 bg-sigma-bg p-1 rounded-xl border border-sigma-border my-4">
+                    <button id="tab-maestro" onclick="switchDocTab('maestro')" class="py-2 px-3 rounded-lg text-sm font-bold bg-sigma-accent text-white transition">
+                        Documento Maestro
+                    </button>
+                    <button id="tab-biblioteca" onclick="switchDocTab('biblioteca')" class="py-2 px-3 rounded-lg text-sm font-bold text-sigma-muted hover:text-white transition">
+                        Biblioteca y Notas
+                    </button>
+                </div>
+
+                <div id="content-maestro" class="space-y-4">
+                    <div class="bg-sigma-bg border border-sigma-border rounded-2xl p-4">
+                        <h3 class="font-bold text-base text-sigma-accent mb-2">1. Definición Formal</h3>
+                        <p class="text-sm leading-relaxed text-sigma-text">
+                            <strong>Sigma-13</strong> es 13 veces la suma acumulada de la sucesión de Fibonacci:
+                            <code class="block font-mono bg-sigma-card p-2.5 rounded-lg my-2 text-sigma-accent">S(n) = 13 × (F(n+2) - 1)</code>
+                            Con regla recursiva <code class="font-mono text-sigma-accent">S(n) = S(n-1) + S(n-2) + 13</code>, partiendo de <code class="font-mono">S(0)=0</code> y <code class="font-mono">S(1)=13</code>.
+                        </p>
+                    </div>
+
+                    <div class="bg-sigma-bg border border-sigma-border rounded-2xl p-4">
+                        <h3 class="font-bold text-base text-sigma-teal mb-2">2. Auditoría: Qué se comprueba y qué no</h3>
+                        <ul class="text-sm space-y-2.5 leading-relaxed">
+                            <li class="flex gap-2">
+                                <i class="ph-fill ph-check-circle text-sigma-teal text-lg shrink-0 mt-0.5"></i>
+                                <span><strong>Comprobable:</strong> La identidad S(n)+13 = 13 × F(n+2), la divisibilidad exacta entre 13 hasta n=60, el ciclo modular de 28 pasos y la convergencia hacia φ ≈ 1.618034.</span>
+                            </li>
+                            <li class="flex gap-2">
+                                <i class="ph-fill ph-info text-sigma-accent text-lg shrink-0 mt-0.5"></i>
+                                <span><strong>Honestidad Algebraica:</strong> La fórmula funciona con cualquier constante c. El 13 es una <em>elección</em> sustentada en que es primo de Fibonacci (F(7)=13) y reaparece cada 7 pasos como 13²=169.</span>
+                            </li>
+                            <li class="flex gap-2">
+                                <i class="ph-fill ph-sparkle text-sky-300 text-lg shrink-0 mt-0.5"></i>
+                                <span><strong>Capa Vivencial (S-13):</strong> El relato de origen («12 frecuencias sutiles más 1» y «para conocer el uno hay que pasar por el cero») pertenece a la experiencia personal y no se presenta como demostración matemática.</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-sigma-bg border border-sigma-border rounded-2xl p-4 flex items-center justify-between">
+                        <div>
+                            <span class="text-xs font-mono text-sigma-muted block">Licencia y Trazabilidad</span>
+                            <span class="text-sm font-bold">S-13-2026 · CC BY-NC-ND 4.0</span>
+                        </div>
+                        <button onclick="shareManifestoWhatsApp()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 transition">
+                            <i class="ph-fill ph-whatsapp-logo text-lg"></i>
+                            <span>Enviar Resumen</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="content-biblioteca" class="hidden space-y-4">
+                    <form onsubmit="addDocumentNote(event)" class="bg-sigma-bg border border-sigma-border rounded-2xl p-4 space-y-3">
+                        <h3 class="font-bold text-sm uppercase tracking-wider text-sigma-accent">Añadir Documento / Ficha al Archivo</h3>
+                        <input id="doc-title-input" type="text" required placeholder="Título del documento (ej. Auditoría AES-02)" class="w-full bg-sigma-card border border-sigma-border rounded-xl px-3.5 py-2.5 text-sm">
+                        <textarea id="doc-body-input" rows="3" required placeholder="Escribe o pega el contenido o enlace documental..." class="w-full bg-sigma-card border border-sigma-border rounded-xl px-3.5 py-2.5 text-sm"></textarea>
+                        <button type="submit" class="w-full bg-sigma-accent hover:bg-sigma-accentHover text-white font-bold py-2.5 rounded-xl text-sm transition">
+                            Guardar en Biblioteca Local
+                        </button>
+                    </form>
+
+                    <div id="documents-list" class="space-y-3"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             SECCIÓN 6: EXPLORA (ZONA ABIERTA)
+             ========================================================= -->
+        <section id="view-explora" class="hidden space-y-5" aria-labelledby="heading-explora">
+            <div class="bg-sigma-card border border-sigma-border rounded-2xl p-5">
+                <h2 id="heading-explora" class="text-xl font-bold flex items-center gap-2">
+                    <i class="ph-duotone ph-compass text-sigma-accent text-2xl"></i>
+                    Zona Explora
+                </h2>
+                <p class="text-sm text-sigma-muted mt-1">Conocimiento abierto, sistemas, patrones y reflexiones sin rigidez.</p>
+
+                <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div class="bg-sigma-bg border border-sigma-border rounded-2xl p-4">
+                        <span class="text-xs font-mono text-sigma-accent uppercase">Sistemas y Patrones</span>
+                        <h3 class="font-bold text-base mt-1">Ciclos Modulares y Periodicidad</h3>
+                        <p class="text-sm text-sigma-muted mt-1.5 leading-relaxed">Cómo las secuencias infinitas generan ritmos finitos al observar sus residuos (como el ciclo de 28 pasos de Fibonacci módulo 13).</p>
+                    </div>
+                    <div class="bg-sigma-bg border border-sigma-border rounded-2xl p-4">
+                        <span class="text-xs font-mono text-sigma-teal uppercase">Acústica y Física</span>
+                        <h3 class="font-bold text-base mt-1">Escalas y Proporciones Armónicas</h3>
+                        <p class="text-sm text-sigma-muted mt-1.5 leading-relaxed">La relación entre la división de la octava en 12 semitonos y el retorno a la tónica en el paso 13.</p>
+                    </div>
+                    <div class="bg-sigma-bg border border-sigma-border rounded-2xl p-4">
+                        <span class="text-xs font-mono text-indigo-400 uppercase">Tecnología y Complejidad</span>
+                        <h3 class="font-bold text-base mt-1">Estructuras Auditables</h3>
+                        <p class="text-sm text-sigma-muted mt-1.5 leading-relaxed">Por qué documentar con código abierto y separar datos de interpretaciones fortalece cualquier investigación creativa.</p>
+                    </div>
+                    <div class="bg-sigma-bg border border-sigma-border rounded-2xl p-4">
+                        <span class="text-xs font-mono text-cyan-400 uppercase">Contexto Cultural</span>
+                        <h3 class="font-bold text-base mt-1">El 13 en el Tiempo y Calendarios</h3>
+                        <p class="text-sm text-sigma-muted mt-1.5 leading-relaxed">Desde las ~12.37 lunaciones por año solar hasta la estructura de 13×20 = 260 días del Tzolk'in maya como curiosidad numérica.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             SECCIÓN 7: AJUSTES Y ACCESIBILIDAD
+             ========================================================= -->
+        <section id="view-ajustes" class="hidden space-y-5" aria-labelledby="heading-ajustes">
+            <div class="bg-sigma-card border border-sigma-border rounded-2xl p-5 space-y-5">
+                <div>
+                    <h2 id="heading-ajustes" class="text-xl font-bold flex items-center gap-2">
+                        <i class="ph-duotone ph-sliders text-sigma-accent text-2xl"></i>
+                        Ajustes y Accesibilidad
+                    </h2>
+                    <p class="text-sm text-sigma-muted mt-1">Configura la visualización cómoda y la conexión con tu grupo.</p>
+                </div>
+
+                <div class="bg-sigma-bg border border-sigma-border rounded-2xl p-4">
+                    <label class="font-bold text-base block mb-2">Tamaño de Letra (Lectura Cómoda)</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button onclick="setFontScale(1)" class="py-3 px-3 rounded-xl bg-sigma-card border border-sigma-border hover:border-sigma-accent font-semibold text-sm">Normal (100%)</button>
+                        <button onclick="setFontScale(1.15)" class="py-3 px-3 rounded-xl bg-sigma-card border border-sigma-border hover:border-sigma-accent font-semibold text-base">Grande (115%)</button>
+                        <button onclick="setFontScale(1.3)" class="py-3 px-3 rounded-xl bg-sigma-card border border-sigma-border hover:border-sigma-accent font-bold text-lg">Extra (130%)</button>
+                    </div>
+                </div>
+
+                <div class="bg-sigma-bg border border-sigma-border rounded-2xl p-4 flex items-center justify-between">
+                    <div>
+                        <span class="font-bold text-base block">Modo Oscuro Azul Sigma-13</span>
+                        <span class="text-xs text-sigma-muted">Alto contraste para evitar fatiga visual</span>
+                    </div>
+                    <button id="theme-toggle-btn" onclick="toggleTheme()" class="bg-sigma-accent text-white font-bold px-4 py-2.5 rounded-xl text-sm">
+                        Oscuro Activo
+                    </button>
+                </div>
+
+                <div class="bg-sigma-bg border border-emerald-500/40 rounded-2xl p-4">
+                    <h3 class="font-bold text-base text-emerald-400 flex items-center gap-2">
+                        <i class="ph-fill ph-whatsapp-logo text-xl"></i>
+                        Dinámica para tus 13 Vinculados
+                    </h3>
+                    <p class="text-sm text-sigma-muted mt-1 leading-relaxed">
+                        Comparte el mensaje de bienvenida oficial del proyecto en tu grupo de WhatsApp para explicar el sustento matemático y sonoro de Sigma-13.
+                    </p>
+                    <button onclick="shareWelcomeGroupWhatsApp()" class="mt-3 w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition">
+                        <i class="ph-bold ph-share-network text-lg"></i>
+                        <span>Enviar Presentación al Grupo de WhatsApp</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Barra de Navegación Inferior Táctil -->
+    <nav aria-label="Menú principal de Sigma-13" class="fixed bottom-0 inset-x-0 z-40 bg-sigma-card/95 backdrop-blur-md border-t border-sigma-border px-1 py-1.5">
+        <div class="max-w-3xl mx-auto grid grid-cols-7 gap-0.5">
+            <button onclick="navigateTo('chat')" data-nav="chat" class="nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-sigma-accent bg-sky-500/15 font-bold">
+                <i class="ph-fill ph-chats-circle text-xl"></i>
+                <span class="text-[11px] mt-0.5 truncate w-full text-center">Chat</span>
+            </button>
+            <button onclick="navigateTo('secuencia')" data-nav="secuencia" class="nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-sigma-muted hover:text-white">
+                <i class="ph ph-function text-xl"></i>
+                <span class="text-[11px] mt-0.5 truncate w-full text-center">Secuencia</span>
+            </button>
+            <button onclick="navigateTo('frecuencias')" data-nav="frecuencias" class="nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-sigma-muted hover:text-white">
+                <i class="ph ph-waveform text-xl"></i>
+                <span class="text-[11px] mt-0.5 truncate w-full text-center">Tonos</span>
+            </button>
+            <button onclick="navigateTo('albumes')" data-nav="albumes" class="nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-sigma-muted hover:text-white">
+                <i class="ph ph-disc text-xl"></i>
+                <span class="text-[11px] mt-0.5 truncate w-full text-center">Álbumes</span>
+            </button>
+            <button onclick="navigateTo('compendio')" data-nav="compendio" class="nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-sigma-muted hover:text-white">
+                <i class="ph ph-books text-xl"></i>
+                <span class="text-[11px] mt-0.5 truncate w-full text-center">Compendio</span>
+            </button>
+            <button onclick="navigateTo('explora')" data-nav="explora" class="nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-sigma-muted hover:text-white">
+                <i class="ph ph-compass text-xl"></i>
+                <span class="text-[11px] mt-0.5 truncate w-full text-center">Explora</span>
+            </button>
+            <button onclick="navigateTo('ajustes')" data-nav="ajustes" class="nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-sigma-muted hover:text-white">
+                <i class="ph ph-sliders text-xl"></i>
+                <span class="text-[11px] mt-0.5 truncate w-full text-center">Ajustes</span>
+            </button>
+        </div>
+    </nav>
+
+    <script>
+        let toastTimeout;
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const msgEl = document.getElementById('toast-message');
+            const iconEl = document.getElementById('toast-icon');
+            
+            msgEl.textContent = message;
+            iconEl.className = type === 'audio' 
+                ? 'ph-fill ph-speaker-high text-sigma-accent text-2xl shrink-0 playing-indicator'
+                : 'ph-fill ph-check-circle text-sigma-accent text-2xl shrink-0';
+
+            container.classList.remove('opacity-0', 'translate-y-[-1rem]', 'pointer-events-none');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                container.classList.add('opacity-0', 'translate-y-[-1rem]', 'pointer-events-none');
+            }, 3200);
+        }
+
+        const sections = ['chat', 'secuencia', 'frecuencias', 'albumes', 'compendio', 'explora', 'ajustes'];
+        
+        function navigateTo(viewId) {
+            sections.forEach(sec => {
+                const el = document.getElementById(`view-${sec}`);
+                if (el) el.classList.toggle('hidden', sec !== viewId);
+            });
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const isActive = btn.getAttribute('data-nav') === viewId;
+                btn.className = isActive
+                    ? 'nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-sigma-accent bg-sky-500/15 font-bold'
+                    : 'nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-sigma-muted hover:text-white';
+            });
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        const fibCache = [0n, 1n];
+        for (let i = 2; i <= 65; i++) {
+            fibCache[i] = fibCache[i - 1] + fibCache[i - 2];
+        }
+
+        function getSigma(n) {
+            if (n <= 0) return 0n;
+            return 13n * (fibCache[n + 2] - 1n);
+        }
+
+        function stepN(delta) {
+            const input = document.getElementById('n-input');
+            let val = parseInt(input.value || 0, 10) + delta;
+            val = Math.max(0, Math.min(60, val));
+            input.value = val;
+            calculateSigma();
+        }
+
+        function calculateSigma() {
+            const input = document.getElementById('n-input');
+            let n = parseInt(input.value, 10);
+            if (isNaN(n) || n < 0) n = 0;
+            if (n > 60) n = 60;
+
+            const sn = getSigma(n);
+            const factor = fibCache[n + 2] - 1n;
+            
+            document.getElementById('res-sn').textContent = sn.toString();
+            document.getElementById('res-factor').textContent = `= 13 × ${factor.toString()}`;
+
+            const phiEl = document.getElementById('res-phi');
+            if (n <= 1) {
+                phiEl.textContent = '—';
+            } else {
+                const prev = getSigma(n - 1);
+                const scaledRatio = Number((sn * 100000000n) / prev) / 100000000;
+                phiEl.textContent = scaledRatio.toFixed(6);
+            }
+
+            const plus13 = sn + 13n;
+            const is169 = (plus13 % 169n === 0n) && n > 0;
+            const periodEl = document.getElementById('res-periodicidad');
+            if (is169) {
+                periodEl.className = 'mt-3 bg-sky-500/20 border border-sigma-accent rounded-xl p-3 text-sm text-sky-100 font-semibold';
+                periodEl.textContent = `★ Coincidencia periódica (paso de 7): S(${n}) + 13 = ${plus13.toString()}, que es múltiplo exacto de 13² (169).`;
+            } else {
+                periodEl.className = 'mt-3 bg-sky-500/10 border border-sky-400/30 rounded-xl p-3 text-sm text-sky-200';
+                periodEl.textContent = `S(${n}) + 13 = ${plus13.toString()}. Los múltiplos de 13² = 169 ocurren cada 7 pasos (n = 5, 12, 19, 26...).`;
+            }
+        }
+
+        function verifyMultiple13() {
+            const val = parseInt(document.getElementById('check-13-input').value, 10);
+            const resEl = document.getElementById('check-13-result');
+            if (isNaN(val)) {
+                resEl.textContent = 'Ingresa cualquier frecuencia, tempo o cifra para comprobar su relación exacta con 13.';
+                resEl.className = 'text-sm text-sigma-muted mt-2.5';
+                return;
+            }
+            if (val % 13 === 0) {
+                resEl.textContent = `✓ ${val} ES múltiplo exacto de 13 (${val} = 13 × ${val / 13}).`;
+                resEl.className = 'text-sm text-sigma-teal font-bold mt-2.5';
+            } else {
+                const rem = val % 13;
+                resEl.textContent = `✕ ${val} NO es múltiplo de 13 (residuo: ${rem}).`;
+                resEl.className = 'text-sm text-sky-300 font-semibold mt-2.5';
+            }
+        }
+
+        function renderSequenceTable() {
+            const tbody = document.getElementById('sequence-table-body');
+            const notes = {
+                0: 'Cero origen',
+                1: 'Eje base (13)',
+                5: 'S(5)+13 = 169 (13²)',
+                6: '260 (Tzolk\'in / Hz)',
+                7: '429 Hz (Cód. Pers.)',
+                8: '702 Hz (Cód. Pers.)',
+                9: '1144 Hz (Cód. Pers.)',
+                12: 'S(12)+13 = 29×169'
+            };
+            let html = '';
+            for (let i = 0; i <= 12; i++) {
+                const sn = getSigma(i);
+                const fac = fibCache[i + 2] - 1n;
+                html += `
+                    <tr class="hover:bg-white/5">
+                        <td class="p-3 font-bold text-sigma-accent">${i}</td>
+                        <td class="p-3 font-bold">${sn.toString()}</td>
+                        <td class="p-3 text-sigma-teal">13 × ${fac.toString()}</td>
+                        <td class="p-3 text-xs text-sigma-muted font-sans">${notes[i] || '—'}</td>
+                    </tr>
+                `;
+            }
+            tbody.innerHTML = html;
+        }
+
+        let audioCtx = null;
+        let activeOscillator = null;
+        let activeGain = null;
+
+        function initAudioContext() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function stopAllAudio() {
+            if (activeOscillator) {
+                try {
+                    activeGain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.08);
+                    activeOscillator.stop(audioCtx.currentTime + 0.09);
+                } catch (e) {}
+                activeOscillator = null;
+            }
+            const htmlPlayer = document.getElementById('html-audio-player');
+            if (htmlPlayer && !htmlPlayer.paused) {
+                htmlPlayer.pause();
+            }
+            document.getElementById('global-stop-btn').classList.add('hidden');
+            document.getElementById('global-stop-btn').classList.remove('flex');
+            const badge = document.getElementById('audio-status-badge');
+            if (badge) {
+                badge.textContent = 'Silencio';
+                badge.className = 'text-xs font-mono px-2.5 py-1 rounded-lg bg-sigma-bg border border-sigma-border text-sigma-muted';
+            }
+        }
+
+        function playTone(freq, label = '') {
+            initAudioContext();
+            stopAllAudio();
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            
+            gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.22, audioCtx.currentTime + 0.08);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+
+            activeOscillator = osc;
+            activeGain = gain;
+
+            const stopBtn = document.getElementById('global-stop-btn');
+            stopBtn.classList.remove('hidden');
+            stopBtn.classList.add('flex');
+
+            const badge = document.getElementById('audio-status-badge');
+            if (badge) {
+                badge.textContent = `Sonando: ${freq} Hz`;
+                badge.className = 'text-xs font-mono px-2.5 py-1 rounded-lg bg-sky-500/20 border border-sigma-accent text-sigma-accent font-bold';
+            }
+
+            showToast(`Reproduciendo ${label || freq + ' Hz'}`, 'audio');
+        }
+
+        function renderFrequencies() {
+            const mainFreqs = [
+                { hz: 137, note: 'Base Eco · Constante fina' },
+                { hz: 369, note: 'Eje Materia Viva' },
+                { hz: 741, note: 'Madre Génesis (3×13×19)' },
+                { hz: 963, note: 'Armónico Superior' },
+                { hz: 666, note: 'Resonancia Estructural' },
+                { hz: 1332, note: 'Duplo 666 (36×37)' }
+            ];
+
+            document.getElementById('main-freq-grid').innerHTML = mainFreqs.map(f => `
+                <button onclick="playTone(${f.hz}, '${f.hz} Hz · ${f.note}')" aria-label="Reproducir ${f.hz} hercios, ${f.note}" class="bg-sigma-bg hover:border-sigma-accent border border-sigma-border rounded-2xl p-3.5 text-left transition flex flex-col justify-between">
+                    <div class="flex items-center justify-between w-full">
+                        <span class="font-mono text-xl font-extrabold text-sigma-accent">${f.hz}</span>
+                        <i class="ph-fill ph-play-circle text-sigma-teal text-xl"></i>
+                    </div>
+                    <span class="text-xs text-sigma-muted mt-1.5 leading-snug">${f.note}</span>
+                </button>
+            `).join('');
+
+            const goldenFreqs = [369, 594, 963, 1557];
+            document.getElementById('golden-freq-grid').innerHTML = goldenFreqs.map(hz => `
+                <button onclick="playTone(${hz}, 'Variante Áurea ${hz} Hz')" class="bg-sigma-card hover:border-sigma-accent border border-sigma-border rounded-xl py-3 px-2 text-center font-mono font-bold text-sigma-accent transition">
+                    ${hz} Hz
+                </button>
+            `).join('');
+
+            const sigmaFreqs = [156, 260, 429, 702, 1144];
+            document.getElementById('sigma-freq-grid').innerHTML = sigmaFreqs.map(hz => `
+                <button onclick="playTone(${hz}, 'Término Sigma-13: ${hz} Hz')" class="bg-sigma-card hover:border-sigma-teal border border-sigma-border rounded-xl py-2.5 px-2 text-center font-mono font-bold text-sigma-teal transition">
+                    ${hz} Hz
+                </button>
+            `).join('');
+
+            const notes = [
+                { name: 'Do', hz: 261.63 }, { name: 'Do#', hz: 277.18 }, { name: 'Re', hz: 293.66 },
+                { name: 'Re#', hz: 311.13 }, { name: 'Mi', hz: 329.63 }, { name: 'Fa', hz: 349.23 },
+                { name: 'Fa#', hz: 369.99 }, { name: 'Sol', hz: 392.00 }, { name: 'Sol#', hz: 415.30 },
+                { name: 'La', hz: 440.00 }, { name: 'La#', hz: 466.16 }, { name: 'Si', hz: 493.88 },
+                { name: 'Do (13ª)', hz: 523.25, oct: true }
+            ];
+            document.getElementById('musical-notes-grid').innerHTML = notes.map(n => `
+                <button onclick="playTone(${n.hz}, 'Nota ${n.name} (${n.hz} Hz)')" class="${n.oct ? 'bg-sky-500/20 border-sigma-accent text-sigma-accent font-extrabold' : 'bg-sigma-card border-sigma-border text-sigma-text'} border hover:border-sigma-accent rounded-xl py-2.5 px-2 text-center text-xs font-mono transition">
+                    ${n.name}
+                </button>
+            `).join('');
+        }
+
+        function handleAudioUpload(event) {
+            const files = event.target.files;
+            if (!files || files.length === 0) return;
+
+            const container = document.getElementById('uploaded-tracks-container');
+            const list = document.getElementById('uploaded-tracks-list');
+            container.classList.remove('hidden');
+
+            Array.from(files).forEach(file => {
+                const url = URL.createObjectURL(file);
+                const item = document.createElement('div');
+                item.className = 'bg-sigma-bg border border-sigma-border rounded-xl p-3 flex items-center justify-between gap-3';
+                item.innerHTML = `
+                    <div class="truncate">
+                        <p class="font-semibold text-sm truncate">${file.name}</p>
+                        <span class="text-xs text-sigma-muted">${(file.size / (1024 * 1024)).toFixed(2)} MB</span>
+                    </div>
+                    <button class="bg-sigma-accent text-white font-bold px-3.5 py-2 rounded-lg text-xs shrink-0 flex items-center gap-1">
+                        <i class="ph-fill ph-play"></i> Reproducir
+                    </button>
+                `;
+                item.querySelector('button').onclick = () => playUploadedTrack(url, file.name);
+                list.appendChild(item);
+            });
+
+            playUploadedTrack(URL.createObjectURL(files[0]), files[0].name);
+            showToast(`${files.length} pista(s) lista(s) para escuchar.`);
+        }
+
+        function playUploadedTrack(url, title) {
+            stopAllAudio();
+            const box = document.getElementById('custom-player-box');
+            const titleEl = document.getElementById('player-track-title');
+            const player = document.getElementById('html-audio-player');
+
+            box.classList.remove('hidden');
+            titleEl.textContent = title;
+            player.src = url;
+            player.play();
+
+            const stopBtn = document.getElementById('global-stop-btn');
+            stopBtn.classList.remove('hidden');
+            stopBtn.classList.add('flex');
+        }
+
+        let currentChatMode = 'sigma';
+
+        function setChatMode(mode) {
+            currentChatMode = mode;
+            const btnSigma = document.getElementById('btn-mode-sigma');
+            const btnAbierto = document.getElementById('btn-mode-abierto');
+            const banner = document.getElementById('chat-mode-banner');
+
+            if (mode === 'sigma') {
+                btnSigma.className = 'px-3.5 py-2 rounded-lg text-sm font-bold transition bg-sigma-accent text-white';
+                btnAbierto.className = 'px-3.5 py-2 rounded-lg text-sm font-bold transition text-sigma-muted hover:text-white';
+                banner.className = 'bg-sky-500/10 border border-sky-400/30 rounded-xl p-3 text-sm text-sky-200 mb-4';
+                banner.innerHTML = '<strong>Modo Sigma Activo:</strong> Respuestas estrictamente fieles a la formalización matemática (S(n)), auditoría de rigor y estructura del eje 13.';
+            } else {
+                btnAbierto.className = 'px-3.5 py-2 rounded-lg text-sm font-bold transition bg-sigma-teal text-white';
+                btnSigma.className = 'px-3.5 py-2 rounded-lg text-sm font-bold transition text-sigma-muted hover:text-white';
+                banner.className = 'bg-emerald-500/10 border border-emerald-400/30 rounded-xl p-3 text-sm text-emerald-200 mb-4';
+                banner.innerHTML = '<strong>Modo Abierto Activo:</strong> Conversación exploratoria, creativa y reflexiva sobre patrones, música y conocimiento amplio.';
+            }
+        }
+
+        function sendQuickPrompt(text) {
+            document.getElementById('chat-input').value = text;
+            handleChatSubmit(new Event('submit'));
+        }
+
+        function handleChatSubmit(event) {
+            event.preventDefault();
+            const input = document.getElementById('chat-input');
+            const query = input.value.trim();
+            if (!query) return;
+
+            appendChatBubble('Tú', query, 'user');
+            input.value = '';
+
+            setTimeout(() => {
+                const reply = generateSigmaReply(query, currentChatMode);
+                appendChatBubble(
+                    currentChatMode === 'sigma' ? 'Sistema · Modo Sigma' : 'Sistema · Modo Abierto',
+                    reply,
+                    currentChatMode
+                );
+            }, 350);
+        }
+
+        function appendChatBubble(sender, text, type) {
+            const container = document.getElementById('chat-messages');
+            const div = document.createElement('div');
+            
+            if (type === 'user') {
+                div.className = 'bg-sky-500/15 border border-sky-400/40 rounded-2xl p-4 ml-6';
+            } else {
+                div.className = 'bg-sigma-bg border border-sigma-border rounded-2xl p-4 mr-4';
+            }
+
+            const badgeColor = type === 'user' ? 'text-sky-300' : (type === 'sigma' ? 'text-sigma-accent' : 'text-sigma-teal');
+            div.innerHTML = `
+                <span class="text-xs font-mono font-bold uppercase tracking-wider ${badgeColor} block mb-1">${sender}</span>
+                <p class="text-base leading-relaxed">${text}</p>
+            `;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function generateSigmaReply(q, mode) {
+            const lower = q.toLowerCase();
+            if (mode === 'sigma') {
+                if (lower.includes('eje') || lower.includes('13')) {
+                    return 'En Sigma-13, el 13 es el eje porque: (1) Todo término S(n) es múltiplo exacto de 13; (2) Coincide tres veces como S(1)=13, constante sumada y factor; (3) Es primo de Fibonacci F(7)=13 y genera múltiplos de 13²=169 cada 7 pasos.';
+                }
+                if (lower.includes('comprueba') || lower.includes('auditor')) {
+                    return 'Auditoría de rigor: Se comprueba matemáticamente la identidad S(n)+13 = 13×F(n+2), la convergencia a φ ≈ 1.618034 y los múltiplos de 13 en Hz/BPM. No se afirma que el 13 sea único en álgebra ni que el relato personal de S-13 sea una demostración.';
+                }
+                if (lower.includes('741') || lower.includes('album') || lower.includes('álbum')) {
+                    return '741 Hz = 3 × 13 × 19 es la frecuencia madre del Álbum I (Génesis Resonante). Actualmente existen 3 álbumes consolidados (Génesis Resonante, Eco, Código Persistente) y 1 en expansión (Materia Viva).';
+                }
+                return 'Consulta registrada en Modo Sigma. Recuerda que S(n) = 13 × (F(n+2) - 1). Puedes verificar cualquier término exacto en la pestaña Secuencia o escuchar las frecuencias base en Tonos.';
+            } else {
+                return `Explorando "${q}" desde una mirada abierta: Sigma-13 funciona como un puente entre el rigor numérico y la sensibilidad creativa. Así como una octava musical tiene 12 pasos y renace en el 13, los sistemas vivos necesitan un eje estable para poder expandirse sin perder su forma.`;
+            }
+        }
+
+        const defaultDocs = [
+            {
+                title: 'Documento Base: Por qué el 13 es el eje (S-13-2026)',
+                body: 'Formalización completa verificada hasta n=60. Establece la separación entre la capa matemática comprobable y la experiencia vivencial de origen ("12 ondas más 1").'
+            },
+            {
+                title: 'Estructura Sonora de los 3 Álbumes Auditados',
+                body: 'Génesis Resonante (741 Hz), Eco (escala Fibonacci desde 137 Hz) y Código Persistente (frecuencias S(n): 156, 260, 429, 702, 1144 Hz y BPM múltiplos de 13).'
+            }
+        ];
+
+        function loadDocuments() {
+            const saved = JSON.parse(localStorage.getItem('sigma13_docs') || 'null');
+            const docs = saved || defaultDocs;
+            const list = document.getElementById('documents-list');
+            list.innerHTML = docs.map(d => `
+                <article class="bg-sigma-bg border border-sigma-border rounded-2xl p-4">
+                    <h4 class="font-bold text-base text-sigma-text">${d.title}</h4>
+                    <p class="text-sm text-sigma-muted mt-1.5 leading-relaxed whitespace-pre-line">${d.body}</p>
+                </article>
+            `).join('');
+        }
+
+        function addDocumentNote(event) {
+            event.preventDefault();
+            const title = document.getElementById('doc-title-input').value.trim();
+            const body = document.getElementById('doc-body-input').value.trim();
+            if (!title || !body) return;
+
+            const saved = JSON.parse(localStorage.getItem('sigma13_docs') || 'null') || [...defaultDocs];
+            saved.unshift({ title, body });
+            localStorage.setItem('sigma13_docs', JSON.stringify(saved));
+
+            document.getElementById('doc-title-input').value = '';
+            document.getElementById('doc-body-input').value = '';
+            loadDocuments();
+            showToast('Documento guardado en tu Biblioteca.');
+        }
+
+        function switchDocTab(tab) {
+            const isMaestro = tab === 'maestro';
+            document.getElementById('content-maestro').classList.toggle('hidden', !isMaestro);
+            document.getElementById('content-biblioteca').classList.toggle('hidden', isMaestro);
+            
+            document.getElementById('tab-maestro').className = isMaestro
+                ? 'py-2 px-3 rounded-lg text-sm font-bold bg-sigma-accent text-white transition'
+                : 'py-2 px-3 rounded-lg text-sm font-bold text-sigma-muted hover:text-white transition';
+            document.getElementById('tab-biblioteca').className = !isMaestro
+                ? 'py-2 px-3 rounded-lg text-sm font-bold bg-sigma-accent text-white transition'
+                : 'py-2 px-3 rounded-lg text-sm font-bold text-sigma-muted hover:text-white transition';
+        }
+
+        function setFontScale(scale) {
+            document.documentElement.style.setProperty('--font-scale', scale);
+            showToast(`Tamaño de letra ajustado al ${Math.round(scale * 100)}%.`);
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const btn = document.getElementById('theme-toggle-btn');
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                html.classList.add('light-mode');
+                btn.textContent = 'Modo Claro Activo';
+                showToast('Cambiado a tema claro.');
+            } else {
+                html.classList.add('dark');
+                html.classList.remove('light-mode');
+                btn.textContent = 'Oscuro Activo';
+                showToast('Modo oscuro azul activado.');
+            }
+        }
+
+        function openWhatsAppWithText(text) {
+            const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
+            window.open(url, '_blank', 'noopener,noreferrer');
+        }
+
+        function shareCalculationWhatsApp() {
+            const n = document.getElementById('n-input').value;
+            const sn = document.getElementById('res-sn').textContent;
+            const phi = document.getElementById('res-phi').textContent;
+            const text = `*Sigma-13 · Verificación de Secuencia*\nPaso n = ${n}\nS(${n}) = ${sn}\nCociente hacia φ = ${phi}\nEstructura verificada: S(n) = 13 × (F(n+2) - 1)`;
+            openWhatsAppWithText(text);
+        }
+
+        function shareManifestoWhatsApp() {
+            const text = `*Sigma-13 · Compendio Auditado*\nFórmula: S(n) = 13 × (F(n+2) - 1)\n• Rigor verificable: múltiplos exactos de 13, convergencia a φ ≈ 1.618034 y frecuencias/BPM musicales.\n• Trabajo documentado con transparencia (3 álbumes consolidados + Materia Viva en expansión).`;
+            openWhatsAppWithText(text);
+        }
+
+        function shareWelcomeGroupWhatsApp() {
+            const text = `*Bienvenidos a la App de Sigma-13*\nEste espacio es trabajo real, verificable y abierto para los 13 vinculados:\n1. Calculadora exacta de S(n)\n2. Laboratorio de frecuencias (137, 369, 741, 963 Hz)\n3. Nuestros 3 álbumes auditados + Materia Viva\n4. Compendio y biblioteca documental.`;
+            openWhatsAppWithText(text);
+        }
+
+        function shareAppToWhatsApp() {
+            shareWelcomeGroupWhatsApp();
+        }
+
+        window.onload = function() {
+            calculateSigma();
+            renderSequenceTable();
+            renderFrequencies();
+            loadDocuments();
+        };
+    </script>
+</body>
+</html>
+
+```
