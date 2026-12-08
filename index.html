@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="es" class="dark">
 <head>
@@ -562,9 +562,9 @@
                     <p class="text-xs text-sigma-muted leading-relaxed">
                         Pega tu clave gratuita de Google AI Studio (Gemini) para activar respuestas inteligentes en el chat. Se guarda solo en tu celular (nunca en GitHub).
                     </p>
-                    <div class="flex gap-2">
-                        <input id="gemini-api-key-input" type="password" placeholder="AIzaSy..." class="flex-1 bg-sigma-card text-white border border-sigma-border focus:border-sigma-accent rounded-xl px-3.5 py-2.5 text-sm font-mono">
-                        <button onclick="saveGeminiKey()" class="bg-sigma-accent hover:bg-sigma-accentHover text-white font-bold px-4 py-2.5 rounded-xl text-sm shrink-0">
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input id="gemini-api-key-input" type="password" placeholder="AIzaSy..." class="w-full min-w-0 flex-1 bg-sigma-card text-white border border-sigma-border focus:border-sigma-accent rounded-xl px-3.5 py-2.5 text-sm font-mono">
+                        <button onclick="saveGeminiKey()" class="w-full sm:w-auto bg-sigma-accent hover:bg-sigma-accentHover text-white font-bold px-4 py-2.5 rounded-xl text-sm shrink-0">
                             Guardar
                         </button>
                     </div>
@@ -978,15 +978,24 @@
             container.scrollTop = container.scrollHeight;
 
             const systemInstruction = mode === 'sigma'
-                ? 'Eres el Agente Oficial de Sigma-13 en Modo Sigma. Responde en español, con rigor matemático y precisión. Fórmula: S(n) = 13 * (F(n+2) - 1). Separa siempre lo comprobable (divisibilidad por 13, convergencia a phi=1.618034, múltiplos Hz/BPM) de lo no comprobable (relato personal de S-13: 12 ondas más 1). Sé claro, estructurado y breve.'
-                : 'Eres el Agente de Sigma-13 en Modo Abierto. Responde en español con tono cálido, reflexivo y creativo sobre patrones, música, proporciones áureas y conocimiento abierto, manteniendo respeto por la estructura de Sigma-13.';
+                ? `Eres el Agente Oficial de Sigma-13 en MODO SIGMA (Rigor y Estructura).
+Identidad y conocimiento base:
+- Fórmula central: S(n) = 13 × (F(n+2) - 1), con recursión S(n) = S(n-1) + S(n-2) + 13, S(0)=0, S(1)=13.
+- Por qué el 13 es el eje: (1) Todos los términos son múltiplos exactos de 13; (2) Triple coincidencia como S(1)=13, constante sumada y factor; (3) Es primo de Fibonacci F(7)=13 y genera múltiplos de 13²=169 en S(n)+13 cada 7 pasos (n=5, 12, 19, 26...) con ciclo modular de 28 pasos; (4) Converge a la proporción áurea φ ≈ 1.618034.
+- Auditoría de rigor: Separa siempre lo comprobable (álgebra, divisibilidad, frecuencias Hz y tempos BPM) de lo no comprobable (la fórmula funciona con cualquier constante c; el relato personal de S-13 sobre "12 frecuencias sutiles más 1" y "para conocer el uno hay que pasar por el cero" es capa vivencial, no demostración matemática).
+- Obra musical: 3 álbumes consolidados (1. Génesis Resonante: eje 741 Hz = 3×13×19; 2. Eco: escala desde 137 Hz; 3. Código Persistente: frecuencias S(n) 156, 260, 429, 702, 1144 Hz y BPM 78-143) + 1 álbum en expansión (4. Materia Viva: línea 369 → 594 → 963 → 1557 Hz + φ).
+Instrucción de respuesta: Responde directamente a la pregunta del usuario en español natural, fluido y profundo, sin repetir saludos robóticos ni plantillas rígidas. Usa viñetas claras solo cuando ayuden a ordenar datos exactos.`
+                : `Eres el compañero de diálogo de Sigma-13 en MODO ABIERTO (Exploración, Cercanía y Creatividad).
+Contexto: Conoces todo el universo de Sigma-13 (el eje 13, Fibonacci, φ, los 4 álbumes: Génesis Resonante, Eco, Código Persistente y Materia Viva, y la experiencia de origen de S-13), pero aquí conversas de forma cálida, humana, analítica y expansiva.
+Instrucción de respuesta: Responde en español natural, cercano y reflexivo, adaptándote exactamente a lo que el usuario plantea (música, filosofía, ciencia, patrones, emociones o ideas nuevas). Evita frases enlatadas o plantillas repetitivas; dialoga con genuina profundidad y claridad.`;
 
             try {
                 const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        contents: [{ parts: [{ text: `${systemInstruction}\n\nPregunta del usuario: ${query}` }] }]
+                        system_instruction: { parts: [{ text: systemInstruction }] },
+                        contents: [{ parts: [{ text: query }] }]
                     })
                 });
                 const data = await response.json();
