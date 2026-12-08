@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es" class="dark">
 <head>
@@ -342,7 +343,10 @@
                 </div>
 
                 <div id="uploaded-tracks-container" class="hidden mt-4 space-y-2">
-                    <h3 class="text-sm font-bold text-sky-400 uppercase tracking-wider">Pistas Introducidas en esta Sesión</h3>
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="text-sm font-bold text-sky-400 uppercase tracking-wider">Pistas Guardadas en Memoria</h3>
+                        <span id="album-tracks-count" class="text-xs font-mono text-sigma-muted">0 pistas</span>
+                    </div>
                     <div id="uploaded-tracks-list" class="space-y-2"></div>
                 </div>
 
@@ -770,13 +774,29 @@
         }
 
         function stopAllAudio() {
-            if (activeOscillator) {
+            const oscToStop = activeOscillator;
+            const gainToStop = activeGain;
+            activeOscillator = null;
+            activeGain = null;
+
+            if (oscToStop && audioCtx) {
                 try {
-                    activeGain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.08);
-                    activeOscillator.stop(audioCtx.currentTime + 0.09);
+                    const now = audioCtx.currentTime;
+                    if (gainToStop) {
+                        gainToStop.gain.cancelScheduledValues(now);
+                        gainToStop.gain.setValueAtTime(Math.max(gainToStop.gain.value, 0.001), now);
+                        gainToStop.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
+                    }
+                    oscToStop.stop(now + 0.07);
+                    setTimeout(() => {
+                        try {
+                            oscToStop.disconnect();
+                            if (gainToStop) gainToStop.disconnect();
+                        } catch (err) {}
+                    }, 90);
                 } catch (e) {}
-                activeOscillator = null;
             }
+
             const htmlPlayer = document.getElementById('html-audio-player');
             if (htmlPlayer && !htmlPlayer.paused) {
                 htmlPlayer.pause();
@@ -791,36 +811,49 @@
         }
 
         function playTone(freq, label = '') {
+            const numericFreq = Number(freq);
+            if (!isFinite(numericFreq) || numericFreq <= 0) return;
+
             initAudioContext();
             stopAllAudio();
 
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-            
-            gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.22, audioCtx.currentTime + 0.08);
+            const startTone = () => {
+                if (!audioCtx) return;
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
 
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(numericFreq, now);
 
-            activeOscillator = osc;
-            activeGain = gain;
+                gain.gain.setValueAtTime(0.0001, now);
+                gain.gain.exponentialRampToValueAtTime(0.2, now + 0.05);
 
-            const stopBtn = document.getElementById('global-stop-btn');
-            stopBtn.classList.remove('hidden');
-            stopBtn.classList.add('flex');
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
 
-            const badge = document.getElementById('audio-status-badge');
-            if (badge) {
-                badge.textContent = `Sonando: ${freq} Hz`;
-                badge.className = 'text-xs font-mono px-2.5 py-1 rounded-lg bg-sigma-accent text-white font-bold';
+                activeOscillator = osc;
+                activeGain = gain;
+
+                const stopBtn = document.getElementById('global-stop-btn');
+                stopBtn.classList.remove('hidden');
+                stopBtn.classList.add('flex');
+
+                const badge = document.getElementById('audio-status-badge');
+                if (badge) {
+                    badge.textContent = `Sonando: ${numericFreq} Hz`;
+                    badge.className = 'text-xs font-mono px-2.5 py-1 rounded-lg bg-sigma-accent text-white font-bold';
+                }
+
+                showToast(`Reproduciendo ${label || numericFreq + ' Hz'}`, 'audio');
+            };
+
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume().then(startTone).catch(startTone);
+            } else {
+                startTone();
             }
-
-            showToast(`Reproduciendo ${label || freq + ' Hz'}`, 'audio');
         }
 
         function renderFrequencies() {
@@ -875,29 +908,186 @@
             const files = event.target.files;
             if (!files || files.length === 0) return;
 
+            const fileList = Array.from(files);
+            event.target.value = '';
+
+            (async () => {
+                let firstRecord = null;
+                for (const file of fileList) {
+                    const record = {
+                        id: 'trk-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+                        name: file.name,
+                        size: file.size || 0,
+                        type: file.type || 'audio/mpeg',
+                        blob: file,
+                        createdAt: Date.now()
+                    };
+                    if (!firstRecord) firstRecord = record;
+                    await saveTrackToDB(record);
+                    savedAlbumTracks.unshift(record);
+                }
+
+                renderSavedTracks();
+                if (firstRecord) {
+                    playUploadedTrackById(firstRecord.id);
+                }
+                showToast(`${fileList.length} pista(s) guardada(s) en memoria.`);
+            })().catch(() => {
+                showToast('No se pudieron guardar las pistas en memoria.');
+            });
+        }
+
+        const ALBUM_DB_NAME = 'sigma13_app1_tracks_db';
+        const ALBUM_STORE_NAME = 'tracks';
+        let albumDb = null;
+        let savedAlbumTracks = [];
+        const albumTrackUrls = {};
+
+        function openAlbumTracksDB() {
+            return new Promise((resolve, reject) => {
+                if (albumDb) return resolve(albumDb);
+                if (!('indexedDB' in window)) return reject(new Error('IndexedDB no soportado'));
+
+                const request = indexedDB.open(ALBUM_DB_NAME, 1);
+                request.onupgradeneeded = (ev) => {
+                    const db = ev.target.result;
+                    if (!db.objectStoreNames.contains(ALBUM_STORE_NAME)) {
+                        db.createObjectStore(ALBUM_STORE_NAME, { keyPath: 'id' });
+                    }
+                };
+                request.onsuccess = (ev) => {
+                    albumDb = ev.target.result;
+                    resolve(albumDb);
+                };
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        async function saveTrackToDB(record) {
+            try {
+                const db = await openAlbumTracksDB();
+                await new Promise((resolve, reject) => {
+                    const tx = db.transaction(ALBUM_STORE_NAME, 'readwrite');
+                    const store = tx.objectStore(ALBUM_STORE_NAME);
+                    const req = store.put(record);
+                    req.onsuccess = () => resolve();
+                    req.onerror = () => reject(req.error);
+                });
+            } catch (e) {}
+        }
+
+        async function loadSavedTracksFromDB() {
+            try {
+                const db = await openAlbumTracksDB();
+                const list = await new Promise((resolve, reject) => {
+                    const tx = db.transaction(ALBUM_STORE_NAME, 'readonly');
+                    const store = tx.objectStore(ALBUM_STORE_NAME);
+                    const req = store.getAll();
+                    req.onsuccess = () => resolve(req.result || []);
+                    req.onerror = () => reject(req.error);
+                });
+                list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                savedAlbumTracks = list;
+            } catch (e) {
+                savedAlbumTracks = [];
+            }
+            renderSavedTracks();
+        }
+
+        async function deleteTrackFromDB(id) {
+            try {
+                const db = await openAlbumTracksDB();
+                await new Promise((resolve, reject) => {
+                    const tx = db.transaction(ALBUM_STORE_NAME, 'readwrite');
+                    const store = tx.objectStore(ALBUM_STORE_NAME);
+                    const req = store.delete(id);
+                    req.onsuccess = () => resolve();
+                    req.onerror = () => reject(req.error);
+                });
+            } catch (e) {}
+
+            if (albumTrackUrls[id]) {
+                URL.revokeObjectURL(albumTrackUrls[id]);
+                delete albumTrackUrls[id];
+            }
+            savedAlbumTracks = savedAlbumTracks.filter(t => t.id !== id);
+            renderSavedTracks();
+            showToast('Pista eliminada de la memoria.');
+        }
+
+        function getTrackObjectUrl(track) {
+            if (!albumTrackUrls[track.id] && track.blob) {
+                albumTrackUrls[track.id] = URL.createObjectURL(track.blob);
+            }
+            return albumTrackUrls[track.id] || '';
+        }
+
+        function renderSavedTracks() {
             const container = document.getElementById('uploaded-tracks-container');
             const list = document.getElementById('uploaded-tracks-list');
-            container.classList.remove('hidden');
+            const countEl = document.getElementById('album-tracks-count');
+            if (!container || !list) return;
 
-            Array.from(files).forEach(file => {
-                const url = URL.createObjectURL(file);
+            if (countEl) {
+                countEl.textContent = `${savedAlbumTracks.length} ${savedAlbumTracks.length === 1 ? 'pista' : 'pistas'}`;
+            }
+
+            if (savedAlbumTracks.length === 0) {
+                container.classList.add('hidden');
+                list.innerHTML = '';
+                return;
+            }
+
+            container.classList.remove('hidden');
+            list.innerHTML = '';
+
+            savedAlbumTracks.forEach(track => {
+                const sizeMb = ((track.size || 0) / (1024 * 1024)).toFixed(2);
                 const item = document.createElement('div');
-                item.className = 'bg-sigma-bg border border-sigma-border rounded-xl p-3 flex items-center justify-between gap-3';
-                item.innerHTML = `
-                    <div class="truncate">
-                        <p class="font-semibold text-sm text-white truncate">${file.name}</p>
-                        <span class="text-xs text-sigma-muted">${(file.size / (1024 * 1024)).toFixed(2)} MB</span>
-                    </div>
-                    <button class="bg-sigma-accent text-white font-bold px-3.5 py-2 rounded-lg text-xs shrink-0 flex items-center gap-1">
-                        <i class="ph-fill ph-play"></i> Reproducir
-                    </button>
-                `;
-                item.querySelector('button').onclick = () => playUploadedTrack(url, file.name);
+                item.className = 'bg-sigma-bg border border-sigma-border rounded-xl p-3 flex items-center justify-between gap-2';
+
+                const infoDiv = document.createElement('div');
+                infoDiv.className = 'truncate min-w-0 flex-1';
+                const titleP = document.createElement('p');
+                titleP.className = 'font-semibold text-sm text-white truncate';
+                titleP.textContent = track.name;
+                const sizeSpan = document.createElement('span');
+                sizeSpan.className = 'text-xs text-sigma-muted';
+                sizeSpan.textContent = `${sizeMb} MB · Guardado`;
+                infoDiv.appendChild(titleP);
+                infoDiv.appendChild(sizeSpan);
+
+                const actionsDiv = document.createElement('div');
+                actionsDiv.className = 'flex items-center gap-1.5 shrink-0';
+
+                const playBtn = document.createElement('button');
+                playBtn.type = 'button';
+                playBtn.className = 'bg-sigma-accent hover:bg-sigma-accentHover text-white font-bold px-3 py-2 rounded-lg text-xs flex items-center gap-1';
+                playBtn.innerHTML = '<i class="ph-fill ph-play"></i> Reproducir';
+                playBtn.addEventListener('click', () => playUploadedTrackById(track.id));
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.setAttribute('aria-label', `Eliminar pista ${track.name}`);
+                delBtn.className = 'bg-sigma-card hover:bg-red-600/30 border border-sigma-border hover:border-red-500 text-red-400 p-2 rounded-lg text-xs transition';
+                delBtn.innerHTML = '<i class="ph-bold ph-trash text-sm"></i>';
+                delBtn.addEventListener('click', () => deleteTrackFromDB(track.id));
+
+                actionsDiv.appendChild(playBtn);
+                actionsDiv.appendChild(delBtn);
+
+                item.appendChild(infoDiv);
+                item.appendChild(actionsDiv);
                 list.appendChild(item);
             });
+        }
 
-            playUploadedTrack(URL.createObjectURL(files[0]), files[0].name);
-            showToast(`${files.length} pista(s) lista(s) para escuchar.`);
+        function playUploadedTrackById(id) {
+            const track = savedAlbumTracks.find(t => t.id === id);
+            if (!track) return;
+            const url = getTrackObjectUrl(track);
+            if (!url) return;
+            playUploadedTrack(url, track.name);
         }
 
         function playUploadedTrack(url, title) {
@@ -1197,6 +1387,7 @@ Instrucción de respuesta: Responde en español natural, cercano y reflexivo, ad
             renderSequenceTable();
             renderFrequencies();
             loadDocuments();
+            loadSavedTracksFromDB();
 
             const savedKey = localStorage.getItem('sigma13_gemini_key');
             if (savedKey) {
